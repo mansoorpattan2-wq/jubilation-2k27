@@ -1,0 +1,130 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Award, CheckCircle2, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SITE_CONFIG } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "About JUBILATION 2K27, Narasaraopeta Engineering College (Autonomous), NIPS, accreditations, and official festival poster source of truth.",
+};
+
+export default function AboutPage() {
+  return (
+    <div className="min-h-screen bg-bg-primary pb-24 pt-32 sm:pt-36">
+      <div className="container-festival">
+        <div className="max-w-3xl">
+          <span className="eyebrow">
+            <span className="h-px w-8 bg-brand-gold" />
+            About JUBILATION 2K27
+          </span>
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl">
+            {SITE_CONFIG.tagline}
+          </h1>
+          <p className="mt-5 text-base leading-relaxed text-ink-secondary sm:text-lg">
+            JUBILATION 2K27 is a National Level Technical, Cultural &amp; Inter-Collegiate Sports Fest organized by {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status}) in association with {SITE_CONFIG.associatedInstitution.name}.
+          </p>
+        </div>
+
+        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
+            <h2 className="font-heading text-2xl font-bold text-white">
+              {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status})
+            </h2>
+            <p className="mt-2 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9370]">
+              {SITE_CONFIG.institution.milestone}
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
+              {SITE_CONFIG.institution.affiliation}
+            </p>
+            <p className="mt-2 text-sm text-ink-muted">
+              {SITE_CONFIG.institution.address}
+            </p>
+
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {SITE_CONFIG.institution.accreditations.map((a) => (
+                <div
+                  key={a.label}
+                  className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5"
+                >
+                  <div className="flex items-center gap-1.5 font-display text-xs font-bold text-white">
+                    <Award className="h-3.5 w-3.5 text-brand-gold" />
+                    {a.label}
+                  </div>
+                  <div className="mt-1 text-[11px] text-ink-muted">{a.detail}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
+            <h2 className="font-heading text-2xl font-bold text-white">
+              Official Poster Guidelines
+            </h2>
+            <p className="mt-2 text-sm text-ink-secondary">
+              Summary of participation rules printed on the official JUBILATION 2K27 poster (subject to organizer confirmation prior to event launch):
+            </p>
+            <ul className="mt-6 space-y-3">
+              {SITE_CONFIG.posterGuidelines.map((g) => (
+                <li
+                  key={g.label}
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm"
+                >
+                  <span className="inline-flex items-center gap-2 text-ink-secondary">
+                    <CheckCircle2 className="h-4 w-4 text-brand-gold" />
+                    {g.label}
+                  </span>
+                  <span className="font-display font-bold text-white">
+                    {g.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 border-t border-white/10 pt-6">
+              <h3 className="font-heading text-lg font-bold text-white">
+                {SITE_CONFIG.associatedInstitution.name}
+              </h3>
+              <p className="mt-1 text-xs text-ink-secondary">
+                {SITE_CONFIG.associatedInstitution.established} &middot;{" "}
+                {SITE_CONFIG.associatedInstitution.location}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Official Poster Reference */}
+        <section
+          id="poster-reference"
+          className="mt-16 rounded-[24px] border border-white/10 bg-[#14071c] p-6 sm:p-10"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span className="eyebrow">
+                <FileText className="h-3.5 w-3.5" />
+                Source of Truth
+              </span>
+              <h2 className="mt-2 font-heading text-2xl font-bold text-white sm:text-3xl">
+                Official Festival Poster
+              </h2>
+            </div>
+            <Button asChild size="sm" variant="secondary">
+              <Link href="/register">Proceed to Registration</Link>
+            </Button>
+          </div>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-black/40">
+            <Image
+              src="/images/jubilation-poster.jpg"
+              alt="Official JUBILATION 2K27 poster issued by Narasaraopeta Engineering College and NIPS"
+              width={1600}
+              height={1080}
+              className="h-auto w-full object-contain"
+            />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
