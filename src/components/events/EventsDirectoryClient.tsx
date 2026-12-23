@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { EventCard } from "@/components/events/EventCard";
 import type {
   CategoryRecord,
@@ -72,60 +72,63 @@ export function EventsDirectoryClient({
       <div className="rounded-[20px] border border-white/10 bg-[#1e0b2a]/85 p-5 sm:p-6">
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="relative lg:col-span-5">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-gold/80" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search competitions, departments, or keywords..."
               aria-label="Search competitions"
-              className="h-11 w-full rounded-full border border-white/15 bg-bg-primary/80 pl-11 pr-4 text-sm text-white placeholder:text-ink-muted focus:border-brand-gold focus:outline-none"
+              className="h-11 w-full rounded-full border border-white/15 bg-[#120619] pl-11 pr-4 text-sm text-white placeholder:text-ink-muted transition-colors focus:border-brand-gold focus:bg-[#17091F] focus:outline-none"
             />
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="relative lg:col-span-3">
             <select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               aria-label="Filter by department"
-              className="h-11 w-full rounded-full border border-white/15 bg-bg-primary/80 px-4 text-sm text-white focus:border-brand-gold focus:outline-none"
+              className="h-11 w-full appearance-none rounded-full border border-white/15 bg-[#120619] pl-4 pr-10 text-sm text-white transition-colors focus:border-brand-gold focus:bg-[#17091F] focus:outline-none"
             >
-              <option value="all">All Departments</option>
+              <option value="all" className="bg-[#17091F] text-white">All Departments</option>
               {departments
                 .filter((d) => d.code !== "CULTURAL")
                 .map((d) => (
-                  <option key={d.code} value={d.code}>
+                  <option key={d.code} value={d.code} className="bg-[#17091F] text-white">
                     {d.shortName}
                   </option>
                 ))}
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary" />
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="relative lg:col-span-2">
             <select
               value={division}
               onChange={(e) => setDivision(e.target.value)}
               aria-label="Filter by division"
-              className="h-11 w-full rounded-full border border-white/15 bg-bg-primary/80 px-4 text-sm text-white focus:border-brand-gold focus:outline-none"
+              className="h-11 w-full appearance-none rounded-full border border-white/15 bg-[#120619] pl-4 pr-10 text-sm text-white transition-colors focus:border-brand-gold focus:bg-[#17091F] focus:outline-none"
             >
-              <option value="all">All Divisions</option>
-              <option value="open">Open</option>
-              <option value="boys">Boys</option>
-              <option value="girls">Girls</option>
+              <option value="all" className="bg-[#17091F] text-white">All Divisions</option>
+              <option value="open" className="bg-[#17091F] text-white">Open</option>
+              <option value="boys" className="bg-[#17091F] text-white">Boys</option>
+              <option value="girls" className="bg-[#17091F] text-white">Girls</option>
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary" />
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="relative lg:col-span-2">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Sort competitions"
-              className="h-11 w-full rounded-full border border-white/15 bg-bg-primary/80 px-4 text-sm text-white focus:border-brand-gold focus:outline-none"
+              className="h-11 w-full appearance-none rounded-full border border-white/15 bg-[#120619] pl-4 pr-10 text-sm text-white transition-colors focus:border-brand-gold focus:bg-[#17091F] focus:outline-none"
             >
-              <option value="default">Sort: Poster Order</option>
-              <option value="title">Sort: A–Z</option>
-              <option value="department">Sort: Department</option>
+              <option value="default" className="bg-[#17091F] text-white">Sort: Poster Order</option>
+              <option value="title" className="bg-[#17091F] text-white">Sort: A–Z</option>
+              <option value="department" className="bg-[#17091F] text-white">Sort: Department</option>
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary" />
           </div>
         </div>
 

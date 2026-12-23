@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { SponsorRecord } from "@/types/festival";
 
 export function SponsorsSection({ sponsors }: { sponsors: SponsorRecord[] }) {
@@ -14,7 +15,7 @@ export function SponsorsSection({ sponsors }: { sponsors: SponsorRecord[] }) {
             Supported by our sponsors.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-ink-secondary">
-            Listed directly from the official JUBILATION 2K27 poster. No sponsorship tiers have been assigned. Official vector logos can be uploaded via the organizer dashboard.
+            Official partners featured on the JUBILATION 2K27 poster. No sponsor tiers have been assigned.
           </p>
         </div>
 
@@ -22,14 +23,22 @@ export function SponsorsSection({ sponsors }: { sponsors: SponsorRecord[] }) {
           {sponsors.map((sponsor) => (
             <div
               key={sponsor.id}
-              className="flex min-h-[104px] flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 text-center transition-colors hover:border-brand-gold/35 hover:bg-white/[0.05]"
+              title={sponsor.subtitle ? `${sponsor.name} — ${sponsor.subtitle}` : sponsor.name}
+              className="group flex min-h-[112px] flex-col items-center justify-center rounded-2xl border border-white/15 bg-white px-5 py-4 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.65)] transition-all duration-300 hover:-translate-y-1 hover:border-brand-gold"
             >
-              <span className="font-heading text-base font-bold tracking-tight text-white/95">
-                {sponsor.name}
-              </span>
-              {sponsor.subtitle && (
-                <span className="mt-1 text-[11px] text-ink-muted">
-                  {sponsor.subtitle}
+              {sponsor.logoUrl ? (
+                <div className="relative flex h-14 w-full items-center justify-center">
+                  <Image
+                    src={sponsor.logoUrl}
+                    alt={sponsor.name}
+                    width={220}
+                    height={80}
+                    className="h-full max-h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+              ) : (
+                <span className="font-heading text-base font-bold tracking-tight text-[#17091F]">
+                  {sponsor.name}
                 </span>
               )}
             </div>

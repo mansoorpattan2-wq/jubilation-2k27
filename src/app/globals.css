@@ -17,6 +17,20 @@
   --text-secondary: #c9b9d1;
   --text-muted: #9886a3;
 
+  /* RGB channels for Tailwind opacity modifiers (e.g. bg-bg-primary/80) */
+  --bg-primary-rgb: 23 9 31;
+  --bg-secondary-rgb: 38 11 56;
+  --bg-elevated-rgb: 33 12 46;
+  --bg-surface-rgb: 246 240 248;
+
+  --accent-purple-rgb: 133 20 95;
+  --accent-orange-rgb: 255 91 37;
+  --accent-gold-rgb: 255 201 40;
+
+  --text-primary-rgb: 255 255 255;
+  --text-secondary-rgb: 201 185 209;
+  --text-muted-rgb: 152 134 163;
+
   --border-subtle: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 201, 40, 0.35);
 
@@ -37,11 +51,17 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  option {
+    background-color: #17091f;
+    color: #ffffff;
   }
 
   body {

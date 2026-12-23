@@ -30,6 +30,26 @@ export default function AboutPage() {
 
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           <div className="rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
+            <div className="mb-5 flex items-center gap-4">
+              <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-md">
+                <Image
+                  src="/logos/nec-logo.png"
+                  alt="Narasaraopeta Engineering College Official Logo"
+                  width={180}
+                  height={120}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-md">
+                <Image
+                  src="/logos/nec-29-years.png"
+                  alt="29 Years of Excellence"
+                  width={100}
+                  height={100}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            </div>
             <h2 className="font-heading text-2xl font-bold text-white">
               {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status})
             </h2>
@@ -83,14 +103,25 @@ export default function AboutPage() {
               ))}
             </ul>
 
-            <div className="mt-8 border-t border-white/10 pt-6">
-              <h3 className="font-heading text-lg font-bold text-white">
-                {SITE_CONFIG.associatedInstitution.name}
-              </h3>
-              <p className="mt-1 text-xs text-ink-secondary">
-                {SITE_CONFIG.associatedInstitution.established} &middot;{" "}
-                {SITE_CONFIG.associatedInstitution.location}
-              </p>
+            <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-md">
+                <Image
+                  src="/logos/nips-logo.png"
+                  alt="Narasaraopeta Institute of Pharmaceutical Sciences Official Logo"
+                  width={100}
+                  height={100}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div>
+                <h3 className="font-heading text-lg font-bold text-white">
+                  {SITE_CONFIG.associatedInstitution.name}
+                </h3>
+                <p className="mt-1 text-xs text-ink-secondary">
+                  {SITE_CONFIG.associatedInstitution.established} &middot;{" "}
+                  {SITE_CONFIG.associatedInstitution.location}
+                </p>
+              </div>
             </div>
           </div>
         </div>

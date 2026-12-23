@@ -29,20 +29,20 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#17091F]/30 via-transparent to-[#17091F]" />
       </div>
 
-      {/* Interactive 3D Metallic Emblem — Right/Center Field */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center lg:left-[26%] lg:right-[-8%]">
-        <div className="h-[460px] w-full max-w-[780px] opacity-85 sm:h-[560px] lg:h-[720px] lg:opacity-100">
+      {/* Unified centered ambient geometric crest + subtle 3D stardust halo */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+        <div className="h-full w-full max-w-[1440px] opacity-90">
           <DynamicHeroScene />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="container-festival relative z-10 flex flex-1 flex-col justify-center py-10 lg:py-16">
+      <div className="container-festival relative z-10 flex flex-1 flex-col items-center justify-center py-10 text-center lg:py-16">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex w-fit flex-wrap items-center gap-x-4 gap-y-2 rounded-full border border-white/15 bg-[#17091F]/65 px-4 py-2 backdrop-blur-md"
+          className="inline-flex w-fit flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full border border-white/15 bg-[#17091F]/70 px-5 py-2 backdrop-blur-md"
         >
           <span className="inline-flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-gold">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
@@ -54,7 +54,7 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-7 font-display text-xs font-semibold uppercase tracking-[0.26em] text-[#ff9370] sm:text-sm"
+          className="mt-7 font-display text-xs font-semibold uppercase tracking-[0.28em] text-[#ff9370] sm:text-sm"
         >
           {SITE_CONFIG.heroStatement}
         </motion.p>
@@ -63,7 +63,7 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-4 max-w-[14ch] font-display text-[clamp(3.15rem,9.2vw,8.4rem)] font-bold leading-[0.91] tracking-[-0.04em] text-white"
+          className="mt-4 font-display text-[clamp(3.2rem,9.6vw,8.5rem)] font-bold leading-[0.9] tracking-[-0.04em] text-white"
         >
           JUBILATION
           <span className="block text-gradient-brand">2K27</span>
@@ -73,7 +73,7 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 max-w-xl font-heading text-lg font-normal leading-relaxed text-ink-secondary sm:text-xl"
+          className="mx-auto mt-6 max-w-2xl font-heading text-lg font-normal leading-relaxed text-ink-secondary sm:text-xl"
         >
           {SITE_CONFIG.heroSubcopy}{" "}
           <span className="text-white/95">
@@ -85,7 +85,7 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 flex flex-wrap items-center gap-4"
+          className="mt-9 flex flex-wrap items-center justify-center gap-4"
         >
           <Button asChild size="lg" variant="primary">
             <Link href="/register">

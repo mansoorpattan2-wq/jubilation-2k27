@@ -12,20 +12,20 @@ const config: Config = {
     extend: {
       colors: {
         bg: {
-          primary: "var(--bg-primary)",
-          secondary: "var(--bg-secondary)",
-          elevated: "var(--bg-elevated)",
-          surface: "var(--bg-surface)",
+          primary: "rgb(var(--bg-primary-rgb) / <alpha-value>)",
+          secondary: "rgb(var(--bg-secondary-rgb) / <alpha-value>)",
+          elevated: "rgb(var(--bg-elevated-rgb) / <alpha-value>)",
+          surface: "rgb(var(--bg-surface-rgb) / <alpha-value>)",
         },
         brand: {
-          purple: "var(--accent-purple)",
-          orange: "var(--accent-orange)",
-          gold: "var(--accent-gold)",
+          purple: "rgb(var(--accent-purple-rgb) / <alpha-value>)",
+          orange: "rgb(var(--accent-orange-rgb) / <alpha-value>)",
+          gold: "rgb(var(--accent-gold-rgb) / <alpha-value>)",
         },
         ink: {
-          primary: "var(--text-primary)",
-          secondary: "var(--text-secondary)",
-          muted: "var(--text-muted)",
+          primary: "rgb(var(--text-primary-rgb) / <alpha-value>)",
+          secondary: "rgb(var(--text-secondary-rgb) / <alpha-value>)",
+          muted: "rgb(var(--text-muted-rgb) / <alpha-value>)",
         },
         border: "var(--border-subtle)",
         "border-strong": "var(--border-strong)",

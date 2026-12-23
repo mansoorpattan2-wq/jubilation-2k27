@@ -1,4 +1,5 @@
-import { Award, Phone, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { Award, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import type { CoordinatorRecord, SponsorRecord } from "@/types/festival";
 
@@ -30,25 +31,37 @@ export function InstitutionalSection({
           Anchored by academic excellence and national recognition.
         </h2>
 
-        {/* NEC + NIPS cards with clearly identified official logo placeholders */}
+        {/* NEC + NIPS cards with REAL official logos extracted from the poster */}
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           <div className="rounded-[22px] border border-white/10 bg-[#1e0b2a]/75 p-7 sm:p-9">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="flex h-20 w-24 shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-brand-gold/40 bg-white/[0.03] px-2 text-center">
-                <span className="font-display text-xs font-bold tracking-wider text-brand-gold">
-                  NEC
-                </span>
-                <span className="mt-1 text-[9px] leading-tight text-ink-muted">
-                  Official Logo Slot
-                </span>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl bg-white p-2.5 shadow-lg">
+                  <Image
+                    src="/logos/nec-logo.png"
+                    alt="Narasaraopeta Engineering College Official Logo"
+                    width={220}
+                    height={160}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div>
+                  <h3 className="font-heading text-2xl font-bold text-white">
+                    {SITE_CONFIG.institution.name}
+                  </h3>
+                  <p className="mt-1 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9370]">
+                    {SITE_CONFIG.institution.status} &middot; {SITE_CONFIG.institution.milestone}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-heading text-2xl font-bold text-white">
-                  {SITE_CONFIG.institution.name}
-                </h3>
-                <p className="mt-1 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9370]">
-                  {SITE_CONFIG.institution.status} &middot; {SITE_CONFIG.institution.milestone}
-                </p>
+              <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-md sm:flex">
+                <Image
+                  src="/logos/nec-29-years.png"
+                  alt="29 Years of Excellence"
+                  width={120}
+                  height={120}
+                  className="h-full w-full object-contain"
+                />
               </div>
             </div>
             <p className="mt-5 text-sm leading-relaxed text-ink-secondary">
@@ -79,14 +92,15 @@ export function InstitutionalSection({
 
           <div className="flex flex-col justify-between rounded-[22px] border border-white/10 bg-[#1e0b2a]/75 p-7 sm:p-9">
             <div>
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="flex h-20 w-24 shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-brand-orange/40 bg-white/[0.03] px-2 text-center">
-                  <span className="font-display text-xs font-bold tracking-wider text-brand-orange">
-                    NIPS
-                  </span>
-                  <span className="mt-1 text-[9px] leading-tight text-ink-muted">
-                    Official Logo Slot
-                  </span>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-lg">
+                  <Image
+                    src="/logos/nips-logo.png"
+                    alt="Narasaraopeta Institute of Pharmaceutical Sciences Official Logo"
+                    width={120}
+                    height={120}
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-heading text-2xl font-bold text-white">
@@ -98,11 +112,15 @@ export function InstitutionalSection({
                 </div>
               </div>
               <p className="mt-5 text-sm leading-relaxed text-ink-secondary">
-                Co-hosting the Pharmacy category competitions — Quiz, Poster Presentation, and Innovative Hub — as part of JUBILATION 2K27.
+                Co-hosting the Pharmacy category competitions &mdash; Quiz, Poster Presentation, and Innovative Hub &mdash; as part of JUBILATION 2K27.
               </p>
               <div className="mt-4 flex flex-wrap gap-4 text-xs text-ink-secondary">
                 {SITE_CONFIG.associatedInstitution.phones.map((p) => (
-                  <a key={p} href={`tel:${p.replace(/\s+/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-white">
+                  <a
+                    key={p}
+                    href={`tel:${p.replace(/\s+/g, "")}`}
+                    className="inline-flex items-center gap-1.5 hover:text-white"
+                  >
                     <Phone className="h-3.5 w-3.5 text-brand-orange" />
                     {p}
                   </a>
@@ -111,18 +129,30 @@ export function InstitutionalSection({
             </div>
 
             <div className="mt-8 border-t border-white/10 pt-6">
-              <div className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
-                In Association With (Professional Societies on Poster)
+              <div className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold">
+                In Association With
               </div>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                 {associations.map((assoc) => (
-                  <span
+                  <div
                     key={assoc.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 font-display text-[11px] font-semibold text-white/90"
+                    title={assoc.subtitle ? `${assoc.name} — ${assoc.subtitle}` : assoc.name}
+                    className="flex h-16 items-center justify-center rounded-xl bg-white p-2 shadow-sm transition-transform duration-300 hover:-translate-y-0.5"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5 text-brand-gold/80" />
-                    {assoc.name}
-                  </span>
+                    {assoc.logoUrl ? (
+                      <Image
+                        src={assoc.logoUrl}
+                        alt={assoc.name}
+                        width={120}
+                        height={64}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span className="font-display text-[10px] font-bold text-[#17091F]">
+                        {assoc.name}
+                      </span>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
