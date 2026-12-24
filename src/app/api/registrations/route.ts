@@ -5,7 +5,6 @@ import {
   generateRegistrationCode,
 } from "@/lib/security/rate-limit";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { getEventBySlug } from "@/features/events/repository";
 import { sendRegistrationConfirmationEmail } from "@/lib/email/delivery";
 import { issueTicketsForRegistration } from "@/lib/qr/tickets";
 import { sendQrTicketsEmail } from "@/lib/qr/email-delivery";
@@ -51,32 +50,6 @@ export async function POST(req: NextRequest) {
   }
 
   const data = parsed.data;
-  const event = await getEventBySlug(data.eventSlug);
-  if (!event) {
-    return NextResponse.json(
-      { error: "Selected competition was not found." },
-      { status: 404 }
-    );
-  }
-
-  if (event.registrationStatus !== "open") {
-    return NextResponse.json(
-      { error: "Registrations are currently closed for this event." },
-      { status: 409 }
-    );
-  }
-
-  // Enforce verified team-size ceiling
-  const totalParticipants = 1 + data.members.length;
-  if (totalParticipants > event.teamSizeMax) {
-    return NextResponse.json(
-      {
-        error: `Maximum team size for ${event.title} is ${event.teamSizeMax} participant(s).`,
-      },
-      { status: 400 }
-    );
-  }
-
   // Require Supabase backend to persist registrations honestly (never fake persistence)
   const adminSupabase = createAdminSupabaseClient();
   if (!adminSupabase) {
@@ -90,27 +63,45 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Look up real event row UUID
+  // Single targeted query for the selected event (avoids loading all 27 events per submit!)
   const { data: eventRow, error: eventErr } = await adminSupabase
     .from("events")
-    .select("id, max_capacity, registration_status")
+    .select("id, title, subtitle, team_size_max, max_capacity, registration_status, departments:department_id (name)")
     .eq("slug", data.eventSlug)
     .eq("is_published", true)
     .single();
 
   if (eventErr || !eventRow) {
     return NextResponse.json(
-      { error: "Event record is not yet seeded in Supabase." },
+      { error: "Selected competition was not found." },
       { status: 404 }
     );
   }
 
   if (eventRow.registration_status !== "open") {
     return NextResponse.json(
-      { error: "Registrations are closed for this event." },
+      { error: "Registrations are currently closed for this event." },
       { status: 409 }
     );
   }
+
+  // Enforce verified team-size ceiling
+  const totalParticipants = 1 + data.members.length;
+  if (totalParticipants > Number(eventRow.team_size_max ?? 1)) {
+    return NextResponse.json(
+      {
+        error: `Maximum team size for ${eventRow.title} is ${eventRow.team_size_max} participant(s).`,
+      },
+      { status: 400 }
+    );
+  }
+
+  const departmentObj = eventRow.departments as unknown as { name: string } | null;
+  const event = {
+    title: String(eventRow.title),
+    subtitle: eventRow.subtitle ? String(eventRow.subtitle) : null,
+    departmentName: departmentObj?.name ?? "Department",
+  };
 
   // Check capacity if configured
   if (eventRow.max_capacity !== null) {
@@ -194,12 +185,10 @@ export async function POST(req: NextRequest) {
     await adminSupabase.from("registration_members").insert(memberRows);
   }
 
-  // Trigger confirmation email ONLY after DB persistence succeeds.
-  // Never roll back a successful registration if email delivery fails.
-  const emailResult = await sendRegistrationConfirmationEmail(
-    adminSupabase,
-    inserted.id,
-    {
+  // Dispatch confirmation email + QR tickets/email in PARALLEL after DB persistence!
+  // Cuts registration response latency ~2× while never rolling back saved registrations.
+  const [confirmSettled, qrSettled] = await Promise.allSettled([
+    sendRegistrationConfirmationEmail(adminSupabase, inserted.id, {
       participantName: data.leadName,
       recipientEmail: data.leadEmail.toLowerCase(),
       referenceCode: inserted.reference_code,
@@ -218,8 +207,38 @@ export async function POST(req: NextRequest) {
       yearOfStudy: data.yearOfStudy,
       registrationDateIso: inserted.created_at ?? new Date().toISOString(),
       status: "submitted",
-    }
-  );
+    }),
+    (async () => {
+      const issued = await issueTicketsForRegistration(adminSupabase, inserted.id);
+      if (issued.tickets.length > 0) {
+        const qrEmail = await sendQrTicketsEmail(
+          adminSupabase,
+          inserted.id,
+          issued.tickets
+        );
+        return {
+          issuedCount: issued.tickets.length,
+          emailSent: qrEmail.sent,
+          emailStatus: qrEmail.status,
+        };
+      }
+      return {
+        issuedCount: 0,
+        emailSent: false,
+        emailStatus: issued.error ? "pending_migration" : "skipped",
+      };
+    })(),
+  ]);
+
+  const emailResult =
+    confirmSettled.status === "fulfilled"
+      ? confirmSettled.value
+      : { sent: false, status: "failed" as const };
+
+  const qrTicketStatus =
+    qrSettled.status === "fulfilled"
+      ? qrSettled.value
+      : { issuedCount: 0, emailSent: false, emailStatus: "failed" };
 
   const noteByStatus: Record<string, string> = {
     sent: "Registration recorded and confirmation email sent via Brevo.",
@@ -232,41 +251,6 @@ export async function POST(req: NextRequest) {
     failed:
       "Registration saved successfully! However, the confirmation email could not be delivered right now — our organizers can retry it shortly.",
   };
-
-  // Issue event-specific QR tickets & send SEPARATE QR email (never affects registration or confirmation email!)
-  let qrTicketStatus: {
-    issuedCount: number;
-    emailSent: boolean;
-    emailStatus: string;
-  } = { issuedCount: 0, emailSent: false, emailStatus: "skipped" };
-
-  try {
-    const issued = await issueTicketsForRegistration(adminSupabase, inserted.id);
-    if (issued.tickets.length > 0) {
-      const qrEmail = await sendQrTicketsEmail(
-        adminSupabase,
-        inserted.id,
-        issued.tickets
-      );
-      qrTicketStatus = {
-        issuedCount: issued.tickets.length,
-        emailSent: qrEmail.sent,
-        emailStatus: qrEmail.status,
-      };
-    } else if (issued.error) {
-      qrTicketStatus = {
-        issuedCount: 0,
-        emailSent: false,
-        emailStatus: "pending_migration",
-      };
-    }
-  } catch {
-    qrTicketStatus = {
-      issuedCount: 0,
-      emailSent: false,
-      emailStatus: "failed",
-    };
-  }
 
   return NextResponse.json(
     {

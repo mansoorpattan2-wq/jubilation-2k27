@@ -11,6 +11,8 @@ export const metadata: Metadata = {
     "Register individually or as a team for JUBILATION 2K27 competitions at Narasaraopeta Engineering College (Autonomous).",
 };
 
+export const revalidate = 120;
+
 export default async function RegisterPage() {
   const { events } = await getFestivalEvents();
   const backendConfigured = isSupabaseAdminConfigured();

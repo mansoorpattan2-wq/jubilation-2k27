@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "Browse all 27 verified competitions across CIVIL, EEE, MECH, ECE, CSE/IT/MCA, MBA, NIPS, and Inter-Collegiate Sports at JUBILATION 2K27.",
 };
 
-export const revalidate = 60;
+export const revalidate = 120;
 
 export default async function EventsPage() {
   const { events, source } = await getFestivalEvents();

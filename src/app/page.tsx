@@ -16,7 +16,7 @@ import {
 } from "@/features/events/repository";
 import { SITE_CONFIG } from "@/config/site";
 
-export const revalidate = 60;
+export const revalidate = 120;
 
 export default async function HomePage() {
   const [{ events }, schedules] = await Promise.all([

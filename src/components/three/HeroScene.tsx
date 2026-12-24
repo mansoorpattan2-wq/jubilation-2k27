@@ -1,159 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
 
-function AmbientParticleHalo({
-  mouse,
-}: {
-  mouse: React.MutableRefObject<{ x: number; y: number }>;
-}) {
-  const groupRef = React.useRef<THREE.Group>(null);
-  const ring1Ref = React.useRef<THREE.Mesh>(null);
-  const ring2Ref = React.useRef<THREE.Mesh>(null);
-  const ring3Ref = React.useRef<THREE.Mesh>(null);
-  const dustRef = React.useRef<THREE.Points>(null);
-
-  const { positions, colors } = React.useMemo(() => {
-    const count = 420;
-    const pos = new Float32Array(count * 3);
-    const col = new Float32Array(count * 3);
-    const palette = [
-      new THREE.Color("#FFC928"),
-      new THREE.Color("#FF5B25"),
-      new THREE.Color("#d04ea0"),
-      new THREE.Color("#f6e7ff"),
-    ];
-
-    for (let i = 0; i < count; i += 1) {
-      // Distribute softly in an elegant flattened orbital halo
-      const band = i % 3;
-      const radius =
-        band === 0
-          ? 2.2 + Math.random() * 1.4
-          : band === 1
-            ? 3.4 + Math.random() * 2.6
-            : 1.5 + Math.random() * 5.2;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-
-      pos[i * 3] = radius * Math.sin(phi) * Math.cos(theta) * 1.3;
-      pos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.78;
-      pos[i * 3 + 2] = radius * Math.cos(phi) - 1.5;
-
-      const c = palette[i % palette.length];
-      col[i * 3] = c.r;
-      col[i * 3 + 1] = c.g;
-      col[i * 3 + 2] = c.b;
-    }
-
-    return { positions: pos, colors: col };
-  }, []);
-
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const t = state.clock.getElapsedTime();
-
-    if (groupRef.current) {
-      const targetX = mouse.current.y * 0.14;
-      const targetY = mouse.current.x * 0.18;
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(
-        groupRef.current.rotation.x,
-        targetX,
-        dt * 1.8
-      );
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(
-        groupRef.current.rotation.y,
-        targetY,
-        dt * 1.8
-      );
-    }
-
-    if (dustRef.current) {
-      dustRef.current.rotation.y = t * 0.032;
-      dustRef.current.rotation.z = Math.sin(t * 0.12) * 0.05;
-    }
-
-    if (ring1Ref.current) {
-      ring1Ref.current.rotation.z = t * 0.065;
-    }
-
-    if (ring2Ref.current) {
-      ring2Ref.current.rotation.z = -t * 0.048;
-    }
-
-    if (ring3Ref.current) {
-      ring3Ref.current.rotation.z = t * 0.025;
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      {/* Delicate hairline orbital energy rings — zero chunky geometry */}
-      <mesh ref={ring1Ref} rotation={[Math.PI * 0.36, -0.32, 0.25]} position={[0, 0, -1.2]}>
-        <torusGeometry args={[2.95, 0.008, 12, 160]} />
-        <meshBasicMaterial color="#FFC928" transparent opacity={0.32} />
-      </mesh>
-
-      <mesh ref={ring2Ref} rotation={[-Math.PI * 0.32, 0.42, -0.18]} position={[0, 0, -1.2]}>
-        <torusGeometry args={[3.35, 0.007, 12, 160]} />
-        <meshBasicMaterial color="#FF5B25" transparent opacity={0.28} />
-      </mesh>
-
-      <mesh ref={ring3Ref} rotation={[0.15, 0.18, 0]} position={[0, 0, -1.8]}>
-        <torusGeometry args={[3.95, 0.005, 12, 180]} />
-        <meshBasicMaterial color="#b03582" transparent opacity={0.24} />
-      </mesh>
-
-      {/* Subtle crystalline wireframe diamond nucleus far behind text */}
-      <mesh rotation={[0.1, Math.PI * 0.25, 0]} position={[0, 0, -1.5]} scale={1.55}>
-        <octahedronGeometry args={[1, 0]} />
-        <meshBasicMaterial
-          color="#FFC928"
-          wireframe
-          transparent
-          opacity={0.14}
-        />
-      </mesh>
-
-      {/* Fine ambient starlight & ember particles */}
-      <points ref={dustRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.036}
-          vertexColors
-          transparent
-          opacity={0.72}
-          sizeAttenuation
-          depthWrite={false}
-        />
-      </points>
-    </group>
-  );
+interface Particle {
+  x: number;
+  y: number;
+  r: number;
+  vx: number;
+  vy: number;
+  alpha: number;
+  color: string;
 }
 
-class SceneErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
-}
+const PALETTE = ["#FFC928", "#FF5B25", "#d04ea0", "#f6e7ff"];
 
 export function StaticHeroFallback() {
   return (
@@ -211,66 +70,114 @@ export function StaticHeroFallback() {
   );
 }
 
+/**
+ * Ultra-fast 60fps stardust particle canvas + pointer-parallax CSS rings.
+ * Replaces ~240 kB Three.js/R3F runtime on the homepage so load times stay
+ * instant even for 100–200 simultaneous students on mobile & budget laptops.
+ */
 export default function HeroScene() {
-  const [canRender3D, setCanRender3D] = React.useState(false);
-  const mouse = React.useRef({ x: 0, y: 0 });
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const crestRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isSmallScreen = window.innerWidth < 768;
+    if (prefersReduced) return;
 
-    if (prefersReduced || isSmallScreen) {
-      setCanRender3D(false);
-      return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let smoothX = 0;
+    let smoothY = 0;
+
+    const isMobile = window.innerWidth < 768;
+    const count = isMobile ? 36 : 95;
+    const particles: Particle[] = Array.from({ length: count }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 1.6,
+      vx: (Math.random() - 0.5) * 0.00018,
+      vy: (Math.random() - 0.5) * 0.00014 - 0.00004,
+      alpha: 0.25 + Math.random() * 0.55,
+      color: PALETTE[i % PALETTE.length],
+    }));
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+    if (!isMobile) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
     }
 
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl2") ||
-        canvas.getContext("webgl") ||
-        canvas.getContext("experimental-webgl");
-      setCanRender3D(Boolean(gl));
-    } catch {
-      setCanRender3D(false);
-    }
+    const draw = () => {
+      smoothX += (pointerX - smoothX) * 0.04;
+      smoothY += (pointerY - smoothY) * 0.04;
+
+      if (crestRef.current && !isMobile) {
+        crestRef.current.style.transform = `translate3d(${smoothX * 14}px, ${smoothY * 10}px, 0) rotateX(${-smoothY * 6}deg) rotateY(${smoothX * 6}deg)`;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = 1;
+        if (p.x > 1) p.x = 0;
+        if (p.y < 0) p.y = 1;
+        if (p.y > 1) p.y = 0;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
   }, []);
 
-  React.useEffect(() => {
-    if (!canRender3D) return;
-    const handlePointerMove = (e: PointerEvent) => {
-      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.current.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handlePointerMove);
-  }, [canRender3D]);
-
   return (
-    <div className="relative flex h-full w-full items-center justify-center">
-      {/* Unified refined geometric crest (matches the sleek mobile aesthetic on ALL screens) */}
-      <StaticHeroFallback />
-
-      {/* Subtle ambient WebGL particle halo + hairline orbital rings on desktop */}
-      {canRender3D && (
-        <div className="pointer-events-none absolute inset-0">
-          <SceneErrorBoundary fallback={null}>
-            <Canvas
-              dpr={[1, 1.5]}
-              camera={{ position: [0, 0, 7.6], fov: 44 }}
-              gl={{
-                antialias: true,
-                alpha: true,
-                powerPreference: "high-performance",
-              }}
-              className="h-full w-full"
-              aria-hidden="true"
-            >
-              <AmbientParticleHalo mouse={mouse} />
-            </Canvas>
-          </SceneErrorBoundary>
-        </div>
-      )}
+    <div className="relative flex h-full w-full items-center justify-center [perspective:1200px]">
+      <div
+        ref={crestRef}
+        className="h-full w-full will-change-transform transition-transform duration-100 ease-out"
+      >
+        <StaticHeroFallback />
+      </div>
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      />
     </div>
   );
 }

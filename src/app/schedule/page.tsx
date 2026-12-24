@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Official JUBILATION 2K27 date schedule: Sports (6–7 Jan 2027), Main Festival (7–9 Jan 2027), and Cultural events (8–9 Jan 2027).",
 };
 
-export const revalidate = 60;
+export const revalidate = 120;
 
 export default async function SchedulePage() {
   const schedules = await getFestivalSchedules();

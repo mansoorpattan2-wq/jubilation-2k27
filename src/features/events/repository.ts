@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import {
   CATEGORIES,
   COORDINATORS,
@@ -6,7 +7,7 @@ import {
   INITIAL_SCHEDULES,
   SPONSORS,
 } from "@/data/festival-data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import type { FestivalEvent, ScheduleItem } from "@/types/festival";
 
 function normalizeDateLabel(dateStr: string): string {
@@ -22,12 +23,12 @@ function normalizeDateLabel(dateStr: string): string {
     .toUpperCase();
 }
 
-export async function getFestivalEvents(): Promise<{
+async function loadFestivalEventsUncached(): Promise<{
   events: FestivalEvent[];
   source: "supabase" | "poster_seed";
 }> {
   try {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     if (!supabase) {
       return { events: INITIAL_EVENTS, source: "poster_seed" };
     }
@@ -107,14 +108,20 @@ export async function getFestivalEvents(): Promise<{
   }
 }
 
+export const getFestivalEvents = unstable_cache(
+  loadFestivalEventsUncached,
+  ["festival-events-catalog"],
+  { revalidate: 120, tags: ["events"] }
+);
+
 export async function getEventBySlug(slug: string): Promise<FestivalEvent | null> {
   const { events } = await getFestivalEvents();
   return events.find((event) => event.slug === slug) ?? null;
 }
 
-export async function getFestivalSchedules(): Promise<ScheduleItem[]> {
+async function loadFestivalSchedulesUncached(): Promise<ScheduleItem[]> {
   try {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     if (!supabase) return INITIAL_SCHEDULES;
 
     const { data, error } = await supabase
@@ -144,6 +151,12 @@ export async function getFestivalSchedules(): Promise<ScheduleItem[]> {
     return INITIAL_SCHEDULES;
   }
 }
+
+export const getFestivalSchedules = unstable_cache(
+  loadFestivalSchedulesUncached,
+  ["festival-schedules-catalog"],
+  { revalidate: 120, tags: ["schedules"] }
+);
 
 export function getCategories() {
   return CATEGORIES;
