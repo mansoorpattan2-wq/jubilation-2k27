@@ -1,19 +1,70 @@
+import Link from "next/link";
 import { Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
-export default async function AdminRegistrationsPage() {
+const PAGE_SIZE = 50;
+
+export default async function AdminRegistrationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; q?: string; event?: string }>;
+}) {
+  const params = await searchParams;
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const queryText = (params.q ?? "").trim();
+  const eventFilter = (params.event ?? "").trim();
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const supabase = createAdminSupabaseClient();
-  const { data: registrations } = supabase
-    ? await supabase
-        .from("registrations")
-        .select(
-          "id, reference_code, registration_type, team_name, lead_name, lead_email, lead_phone, college_name, status, created_at, events:event_id (title)"
-        )
-        .order("created_at", { ascending: false })
-        .limit(200)
-    : { data: [] };
+
+  let registrations: Array<Record<string, unknown>> = [];
+  let totalCount = 0;
+  let eventOptions: Array<{ id: string; title: string }> = [];
+
+  if (supabase) {
+    const { data: evs } = await supabase
+      .from("events")
+      .select("id, title")
+      .order("title", { ascending: true });
+    eventOptions = evs ?? [];
+
+    let q = supabase
+      .from("registrations")
+      .select(
+        "id, reference_code, registration_type, team_name, lead_name, lead_email, lead_phone, college_name, department_name, status, created_at, events:event_id (title)",
+        { count: "exact" }
+      )
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    if (eventFilter) {
+      q = q.eq("event_id", eventFilter);
+    }
+
+    if (queryText) {
+      const safe = queryText.replace(/[%,()]/g, "");
+      q = q.or(
+        `reference_code.ilike.%${safe}%,lead_name.ilike.%${safe}%,lead_email.ilike.%${safe}%,college_name.ilike.%${safe}%`
+      );
+    }
+
+    const { data, count } = await q;
+    registrations = (data as Array<Record<string, unknown>>) ?? [];
+    totalCount = count ?? 0;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  const buildPageHref = (targetPage: number) => {
+    const sp = new URLSearchParams();
+    sp.set("page", String(targetPage));
+    if (queryText) sp.set("q", queryText);
+    if (eventFilter) sp.set("event", eventFilter);
+    return `/admin/registrations?${sp.toString()}`;
+  };
 
   return (
     <div className="space-y-6">
@@ -21,19 +72,57 @@ export default async function AdminRegistrationsPage() {
         <div>
           <span className="eyebrow">Registrations &amp; Participants</span>
           <h1 className="mt-2 font-display text-3xl font-bold text-white">
-            Submitted Entries ({registrations?.length ?? 0})
+            Submitted Entries ({totalCount.toLocaleString("en-IN")})
           </h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Protected organizer view. CSV exports are sanitized against spreadsheet formula injection and logged to audit_logs.
+            Paginated for 2,000+ student entries. CSV export fetches all records in batches and sanitizes formulas.
           </p>
         </div>
         <Button asChild variant="primary" size="sm">
           <a href="/api/admin/registrations/export">
             <Download className="h-4 w-4" />
-            Export CSV
+            Export All CSV
           </a>
         </Button>
       </div>
+
+      {/* Filter & Search Form */}
+      <form
+        method="GET"
+        action="/admin/registrations"
+        className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1e0b2a] p-4"
+      >
+        <input
+          type="search"
+          name="q"
+          defaultValue={queryText}
+          placeholder="Search reference, name, email, or college..."
+          className="h-10 min-w-[220px] flex-1 rounded-xl border border-white/15 bg-[#120619] px-4 text-sm text-white placeholder:text-ink-muted focus:border-brand-gold focus:outline-none"
+        />
+        <select
+          name="event"
+          defaultValue={eventFilter}
+          className="h-10 rounded-xl border border-white/15 bg-[#120619] px-3 text-sm text-white focus:border-brand-gold focus:outline-none"
+        >
+          <option value="" className="bg-[#17091F] text-white">All Events</option>
+          {eventOptions.map((ev) => (
+            <option key={ev.id} value={ev.id} className="bg-[#17091F] text-white">
+              {ev.title}
+            </option>
+          ))}
+        </select>
+        <Button type="submit" variant="secondary" size="sm">
+          Apply
+        </Button>
+        {(queryText || eventFilter) && (
+          <Link
+            href="/admin/registrations"
+            className="text-xs font-medium text-[#ff9370] hover:text-white"
+          >
+            Clear
+          </Link>
+        )}
+      </form>
 
       <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#1e0b2a]">
         <table className="w-full min-w-[820px] text-left text-sm">
@@ -48,32 +137,36 @@ export default async function AdminRegistrationsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10">
-            {(registrations ?? []).length === 0 ? (
+            {registrations.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-5 py-12 text-center text-ink-muted">
-                  No registrations recorded yet.
+                  No registrations match the current view.
                 </td>
               </tr>
             ) : (
-              (registrations ?? []).map((reg) => {
+              registrations.map((reg) => {
                 const ev = reg.events as unknown as { title: string } | null;
                 return (
-                  <tr key={reg.id} className="hover:bg-white/[0.03]">
+                  <tr key={String(reg.id)} className="hover:bg-white/[0.03]">
                     <td className="px-5 py-4 font-display text-xs font-bold text-brand-gold">
-                      {reg.reference_code}
+                      {String(reg.reference_code)}
                     </td>
                     <td className="px-5 py-4 text-white">{ev?.title ?? "—"}</td>
                     <td className="px-5 py-4">
-                      <div className="font-medium text-white">{reg.lead_name}</div>
-                      <div className="text-xs text-ink-muted">{reg.lead_email}</div>
+                      <div className="font-medium text-white">{String(reg.lead_name)}</div>
+                      <div className="text-xs text-ink-muted">{String(reg.lead_email)}</div>
+                      <div className="text-[11px] text-ink-muted">{String(reg.lead_phone)}</div>
                     </td>
-                    <td className="px-5 py-4 text-ink-secondary">{reg.college_name}</td>
+                    <td className="px-5 py-4 text-ink-secondary">
+                      <div>{String(reg.college_name)}</div>
+                      <div className="text-xs text-ink-muted">{String(reg.department_name)}</div>
+                    </td>
                     <td className="px-5 py-4 capitalize text-ink-secondary">
-                      {reg.registration_type}
+                      {String(reg.registration_type)}
                     </td>
                     <td className="px-5 py-4">
                       <Badge tone={reg.status === "verified" ? "open" : "gold"}>
-                        {reg.status}
+                        {String(reg.status)}
                       </Badge>
                     </td>
                   </tr>
@@ -83,6 +176,28 @@ export default async function AdminRegistrationsPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between text-xs text-ink-secondary">
+          <span>
+            Page <strong className="text-white">{page}</strong> of{" "}
+            <strong className="text-white">{totalPages}</strong> ({totalCount.toLocaleString("en-IN")} total)
+          </span>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={buildPageHref(page - 1)}>Previous</Link>
+              </Button>
+            )}
+            {page < totalPages && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={buildPageHref(page + 1)}>Next</Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

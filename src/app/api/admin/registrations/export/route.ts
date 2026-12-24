@@ -3,6 +3,8 @@ import { getVerifiedAdmin } from "@/lib/auth/require-admin";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { csvEscapeCell } from "@/lib/security/rate-limit";
 
+const BATCH_SIZE = 1000;
+
 export async function GET() {
   const { configured, admin } = await getVerifiedAdmin();
   if (!configured) {
@@ -23,18 +25,30 @@ export async function GET() {
     );
   }
 
-  const { data, error } = await supabase
-    .from("registrations")
-    .select(
-      "reference_code, registration_type, team_name, lead_name, lead_email, lead_phone, college_name, department_name, year_of_study, status, created_at, events:event_id (title)"
-    )
-    .order("created_at", { ascending: false });
+  // Paginate in 1,000-row batches so exports never silently truncate past 1,000 rows (supports 2K–50K+ students)
+  const allRows: Array<Record<string, unknown>> = [];
+  let offset = 0;
 
-  if (error) {
-    return NextResponse.json(
-      { error: "Failed to query registrations." },
-      { status: 500 }
-    );
+  while (true) {
+    const { data, error } = await supabase
+      .from("registrations")
+      .select(
+        "reference_code, registration_type, team_name, lead_name, lead_email, lead_phone, college_name, department_name, year_of_study, status, created_at, events:event_id (title), registration_members (full_name, email, phone)"
+      )
+      .order("created_at", { ascending: false })
+      .range(offset, offset + BATCH_SIZE - 1);
+
+    if (error) {
+      return NextResponse.json(
+        { error: "Failed to query registrations." },
+        { status: 500 }
+      );
+    }
+
+    if (!data || data.length === 0) break;
+    allRows.push(...(data as Array<Record<string, unknown>>));
+    if (data.length < BATCH_SIZE) break;
+    offset += BATCH_SIZE;
   }
 
   const headers = [
@@ -48,12 +62,18 @@ export async function GET() {
     "College",
     "Department",
     "Year",
+    "Team Members",
     "Status",
     "Submitted At",
   ];
 
-  const rows = (data ?? []).map((row) => {
+  const rows = allRows.map((row) => {
     const ev = row.events as unknown as { title: string } | null;
+    const members = (row.registration_members as unknown as Array<{ full_name: string; phone?: string }>) ?? [];
+    const membersSummary = members
+      .map((m) => (m.phone ? `${m.full_name} (${m.phone})` : m.full_name))
+      .join("; ");
+
     return [
       row.reference_code,
       ev?.title ?? "",
@@ -65,6 +85,7 @@ export async function GET() {
       row.college_name,
       row.department_name,
       row.year_of_study,
+      membersSummary,
       row.status,
       row.created_at,
     ]

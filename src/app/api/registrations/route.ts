@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     req.headers.get("x-real-ip") ||
     "unknown";
 
-  const maxReq = Number(process.env.REGISTRATION_RATE_LIMIT_MAX ?? 10);
+  const maxReq = Number(process.env.REGISTRATION_RATE_LIMIT_MAX ?? 60);
   const windowMs = Number(process.env.REGISTRATION_RATE_LIMIT_WINDOW_MS ?? 60_000);
   const limit = checkRateLimit(`reg:${ip}`, maxReq, windowMs);
 
