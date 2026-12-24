@@ -185,9 +185,10 @@ export async function POST(req: NextRequest) {
     await adminSupabase.from("registration_members").insert(memberRows);
   }
 
-  // Dispatch confirmation email + QR tickets/email in PARALLEL after DB persistence!
-  // Cuts registration response latency ~2× while never rolling back saved registrations.
-  const [confirmSettled, qrSettled] = await Promise.allSettled([
+  // 1. Start issuing QR ticket records in parallel with sending the GREETING / confirmation email first.
+  // 2. Wait until the greeting email finishes + brief 2s gap before dispatching the QR passes email,
+  //    so Brevo/Gmail reliably deliver Greeting FIRST and QR Passes SECOND!
+  const [confirmSettled, issuedSettled] = await Promise.allSettled([
     sendRegistrationConfirmationEmail(adminSupabase, inserted.id, {
       participantName: data.leadName,
       recipientEmail: data.leadEmail.toLowerCase(),
@@ -208,26 +209,7 @@ export async function POST(req: NextRequest) {
       registrationDateIso: inserted.created_at ?? new Date().toISOString(),
       status: "submitted",
     }),
-    (async () => {
-      const issued = await issueTicketsForRegistration(adminSupabase, inserted.id);
-      if (issued.tickets.length > 0) {
-        const qrEmail = await sendQrTicketsEmail(
-          adminSupabase,
-          inserted.id,
-          issued.tickets
-        );
-        return {
-          issuedCount: issued.tickets.length,
-          emailSent: qrEmail.sent,
-          emailStatus: qrEmail.status,
-        };
-      }
-      return {
-        issuedCount: 0,
-        emailSent: false,
-        emailStatus: issued.error ? "pending_migration" : "skipped",
-      };
-    })(),
+    issueTicketsForRegistration(adminSupabase, inserted.id),
   ]);
 
   const emailResult =
@@ -235,10 +217,51 @@ export async function POST(req: NextRequest) {
       ? confirmSettled.value
       : { sent: false, status: "failed" as const };
 
-  const qrTicketStatus =
-    qrSettled.status === "fulfilled"
-      ? qrSettled.value
-      : { issuedCount: 0, emailSent: false, emailStatus: "failed" };
+  let qrTicketStatus: {
+    issuedCount: number;
+    emailSent: boolean;
+    emailStatus: string;
+  } = { issuedCount: 0, emailSent: false, emailStatus: "skipped" };
+
+  if (issuedSettled.status === "fulfilled") {
+    const issued = issuedSettled.value;
+    if (issued.tickets.length > 0) {
+      // Short ordering delay so Gmail/Brevo clearly sequence Greeting -> QR Passes
+      if (emailResult.sent) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+      try {
+        const qrEmail = await sendQrTicketsEmail(
+          adminSupabase,
+          inserted.id,
+          issued.tickets
+        );
+        qrTicketStatus = {
+          issuedCount: issued.tickets.length,
+          emailSent: qrEmail.sent,
+          emailStatus: qrEmail.status,
+        };
+      } catch {
+        qrTicketStatus = {
+          issuedCount: issued.tickets.length,
+          emailSent: false,
+          emailStatus: "failed",
+        };
+      }
+    } else if (issued.error) {
+      qrTicketStatus = {
+        issuedCount: 0,
+        emailSent: false,
+        emailStatus: "pending_migration",
+      };
+    }
+  } else {
+    qrTicketStatus = {
+      issuedCount: 0,
+      emailSent: false,
+      emailStatus: "failed",
+    };
+  }
 
   const noteByStatus: Record<string, string> = {
     sent: "Registration recorded and confirmation email sent via Brevo.",
