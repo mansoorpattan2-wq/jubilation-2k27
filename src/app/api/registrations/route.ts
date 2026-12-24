@@ -6,6 +6,7 @@ import {
 } from "@/lib/security/rate-limit";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getEventBySlug } from "@/features/events/repository";
+import { sendRegistrationConfirmationEmail } from "@/lib/email/delivery";
 
 export async function POST(req: NextRequest) {
   const ip =
@@ -161,7 +162,7 @@ export async function POST(req: NextRequest) {
       consent_accepted: true,
       status: "submitted",
     })
-    .select("id, reference_code")
+    .select("id, reference_code, created_at")
     .single();
 
   if (insertErr || !inserted) {
@@ -191,14 +192,54 @@ export async function POST(req: NextRequest) {
     await adminSupabase.from("registration_members").insert(memberRows);
   }
 
+  // Trigger confirmation email ONLY after DB persistence succeeds.
+  // Never roll back a successful registration if email delivery fails.
+  const emailResult = await sendRegistrationConfirmationEmail(
+    adminSupabase,
+    inserted.id,
+    {
+      participantName: data.leadName,
+      recipientEmail: data.leadEmail.toLowerCase(),
+      referenceCode: inserted.reference_code,
+      eventTitle: event.title,
+      eventSubtitle: event.subtitle ?? null,
+      departmentName: event.departmentName,
+      registrationType,
+      teamName: data.teamName || null,
+      teamMembers: data.members.map((m) => ({
+        fullName: m.fullName,
+        departmentName: m.departmentName || null,
+        yearOfStudy: m.yearOfStudy || null,
+      })),
+      collegeName: data.collegeName,
+      departmentLabel: data.departmentName,
+      yearOfStudy: data.yearOfStudy,
+      registrationDateIso: inserted.created_at ?? new Date().toISOString(),
+      status: "submitted",
+    }
+  );
+
+  const noteByStatus: Record<string, string> = {
+    sent: "Registration recorded and confirmation email sent via Brevo.",
+    pending:
+      "Registration saved. Confirmation email is queued (pending email tracking migration or sender setup).",
+    unconfigured:
+      "Registration saved. Automated email confirmation is not active until Brevo credentials are configured.",
+    skipped:
+      "Registration saved. Confirmation email was already processed or skipped.",
+    failed:
+      "Registration saved successfully! However, the confirmation email could not be delivered right now — our organizers can retry it shortly.",
+  };
+
   return NextResponse.json(
     {
       referenceCode: inserted.reference_code,
       eventTitle: event.title,
       registrationType,
       status: "submitted",
-      emailNotificationSent: false,
-      note: "Registration recorded. Automated email/SMS confirmation is not active until a notification provider is configured.",
+      emailNotificationSent: emailResult.sent,
+      emailDeliveryStatus: emailResult.status,
+      note: noteByStatus[emailResult.status] ?? noteByStatus.failed,
     },
     { status: 201 }
   );

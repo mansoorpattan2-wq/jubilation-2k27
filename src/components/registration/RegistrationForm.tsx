@@ -97,6 +97,7 @@ export function RegistrationForm({
         ref: payload.referenceCode,
         event: payload.eventTitle,
         type: payload.registrationType,
+        emailStatus: payload.emailDeliveryStatus ?? "pending",
       });
       router.push(`/register/success?${params.toString()}`);
     } catch {

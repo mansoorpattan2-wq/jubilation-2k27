@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RetryEmailButton } from "@/components/dashboard/RetryEmailButton";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { maskEmail } from "@/lib/email/config";
 
 const PAGE_SIZE = 50;
 
@@ -23,6 +25,8 @@ export default async function AdminRegistrationsPage({
   let registrations: Array<Record<string, unknown>> = [];
   let totalCount = 0;
   let eventOptions: Array<{ id: string; title: string }> = [];
+  let emailDeliveries: Array<Record<string, unknown>> = [];
+  let emailTableReady = true;
 
   if (supabase) {
     const { data: evs } = await supabase
@@ -54,6 +58,21 @@ export default async function AdminRegistrationsPage({
     const { data, count } = await q;
     registrations = (data as Array<Record<string, unknown>>) ?? [];
     totalCount = count ?? 0;
+
+    // Fetch email delivery tracking (gracefully handles pre-migration state)
+    const { data: edData, error: edErr } = await supabase
+      .from("email_deliveries")
+      .select(
+        "id, registration_id, recipient_email, delivery_status, attempt_count, last_error, last_attempted_at, sent_at, registrations:registration_id (reference_code)"
+      )
+      .order("updated_at", { ascending: false })
+      .limit(50);
+
+    if (edErr) {
+      emailTableReady = false;
+    } else {
+      emailDeliveries = (edData as Array<Record<string, unknown>>) ?? [];
+    }
   }
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -198,6 +217,105 @@ export default async function AdminRegistrationsPage({
           </div>
         </div>
       )}
+
+      {/* Email Delivery Tracking Section */}
+      <section className="space-y-4 border-t border-white/10 pt-8">
+        <div>
+          <h2 className="flex items-center gap-2 font-heading text-xl font-bold text-white">
+            <Mail className="h-5 w-5 text-brand-gold" />
+            Confirmation Email Delivery Log
+          </h2>
+          <p className="mt-1 text-xs text-ink-secondary">
+            Tracks Brevo transactional email deliveries (latest 50). Recipient addresses are masked for privacy.
+          </p>
+        </div>
+
+        {!emailTableReady ? (
+          <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 text-xs text-amber-100">
+            Email delivery tracking table is not installed yet. Run{" "}
+            <code className="rounded bg-black/30 px-1.5 py-0.5">
+              supabase/migrations/002_email_deliveries.sql
+            </code>{" "}
+            in the Supabase SQL Editor to enable tracking and retries.
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#1e0b2a]">
+            <table className="w-full min-w-[780px] text-left text-xs">
+              <thead className="border-b border-white/10 font-display text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                <tr>
+                  <th className="px-5 py-3.5">Registration ID</th>
+                  <th className="px-5 py-3.5">Recipient</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Attempts</th>
+                  <th className="px-5 py-3.5">Last Attempt / Sent</th>
+                  <th className="px-5 py-3.5">Failure Reason</th>
+                  <th className="px-5 py-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {emailDeliveries.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-5 py-10 text-center text-ink-muted">
+                      No confirmation email records yet.
+                    </td>
+                  </tr>
+                ) : (
+                  emailDeliveries.map((item) => {
+                    const regObj = item.registrations as unknown as { reference_code: string } | null;
+                    const status = String(item.delivery_status);
+                    const tone =
+                      status === "sent"
+                        ? "open"
+                        : status === "failed"
+                          ? "closed"
+                          : "pending";
+                    return (
+                      <tr key={String(item.id)} className="hover:bg-white/[0.03]">
+                        <td className="px-5 py-3.5 font-display font-bold text-brand-gold">
+                          {regObj?.reference_code ?? "—"}
+                        </td>
+                        <td className="px-5 py-3.5 text-ink-secondary">
+                          {maskEmail(String(item.recipient_email ?? ""))}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <Badge tone={tone}>{status}</Badge>
+                        </td>
+                        <td className="px-5 py-3.5 tabular-nums text-white">
+                          {String(item.attempt_count ?? 0)}
+                        </td>
+                        <td className="px-5 py-3.5 text-ink-muted">
+                          <div>
+                            Attempt:{" "}
+                            {item.last_attempted_at
+                              ? new Date(String(item.last_attempted_at)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+                              : "—"}
+                          </div>
+                          {Boolean(item.sent_at) && (
+                            <div className="text-emerald-300/90">
+                              Sent:{" "}
+                              {new Date(String(item.sent_at)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                            </div>
+                          )}
+                        </td>
+                        <td className="max-w-[200px] truncate px-5 py-3.5 text-red-300/90" title={item.last_error ? String(item.last_error) : ""}>
+                          {item.last_error ? String(item.last_error) : "—"}
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          {status === "failed" || status === "pending" ? (
+                            <RetryEmailButton emailDeliveryId={String(item.id)} />
+                          ) : (
+                            <span className="text-ink-muted">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, MailCheck, MailWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -11,9 +11,15 @@ export const metadata: Metadata = {
 export default async function RegistrationSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string; event?: string; type?: string }>;
+  searchParams: Promise<{
+    ref?: string;
+    event?: string;
+    type?: string;
+    emailStatus?: string;
+  }>;
 }) {
-  const { ref, event, type } = await searchParams;
+  const { ref, event, type, emailStatus } = await searchParams;
+  const emailSent = emailStatus === "sent";
 
   return (
     <div className="flex min-h-screen items-center bg-bg-primary pb-24 pt-32">
@@ -24,16 +30,16 @@ export default async function RegistrationSuccessPage({
           </div>
 
           <span className="mt-6 block font-display text-xs font-semibold uppercase tracking-[0.22em] text-brand-gold">
-            Registration Received
+            Registration Confirmed
           </span>
           <h1 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
             You&rsquo;re on the roster.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-            Save your unique registration reference below. Automated email and SMS confirmations are not active until configured by the organizers.
+            Save your unique registration reference below. You can check your entry status anytime on the lookup page.
           </p>
 
-          <div className="mt-8 rounded-2xl border border-white/10 bg-bg-primary/80 p-6">
+          <div className="mt-8 rounded-2xl border border-white/10 bg-[#14071c] p-6">
             <div className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
               Registration Reference
             </div>
@@ -45,6 +51,31 @@ export default async function RegistrationSuccessPage({
                 Competition: <strong>{event}</strong>
                 {type ? ` (${type})` : ""}
               </p>
+            )}
+          </div>
+
+          {/* Honest Email Confirmation Status */}
+          <div
+            className={
+              emailSent
+                ? "mt-5 flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200"
+                : "mt-5 flex items-center justify-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100"
+            }
+          >
+            {emailSent ? (
+              <>
+                <MailCheck className="h-4 w-4 shrink-0 text-emerald-300" />
+                <span>
+                  A confirmation email has been sent to your registered email address (check spam/promotions if not visible).
+                </span>
+              </>
+            ) : (
+              <>
+                <MailWarning className="h-4 w-4 shrink-0 text-brand-gold" />
+                <span>
+                  Your registration is safely saved! Automated confirmation email could not be delivered right now &mdash; save your reference code above and organizers can resend it.
+                </span>
+              </>
             )}
           </div>
 
