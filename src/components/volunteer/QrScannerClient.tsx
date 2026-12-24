@@ -11,6 +11,7 @@ import {
   Loader2,
   Search,
   ShieldAlert,
+  Upload,
   UserCheck,
   XCircle,
 } from "lucide-react";
@@ -97,10 +98,12 @@ export function QrScannerClient({ events }: { events: EventOption[] }) {
   }, []);
 
   const submitQrToken = React.useCallback(
-    async (qrText: string) => {
-      if (busy || !selectedEventId) return;
+    async (qrText: string, bypassCooldown = false) => {
+      if (!selectedEventId) return;
+      if (!bypassCooldown && busy) return;
       const now = Date.now();
       if (
+        !bypassCooldown &&
         lastScannedRef.current.text === qrText &&
         now - lastScannedRef.current.time < 3000
       ) {
@@ -174,13 +177,67 @@ export function QrScannerClient({ events }: { events: EventOption[] }) {
         rafRef.current = requestAnimationFrame(tick);
       };
       rafRef.current = requestAnimationFrame(tick);
-    } catch {
-      setCameraError(
-        "Camera permission denied or unavailable on this device. Use Manual Lookup below as fallback."
-      );
+    } catch (err) {
+      const errName = err instanceof Error ? err.name : "";
+      if (errName === "NotAllowedError" || errName === "PermissionDeniedError") {
+        setCameraError(
+          "Camera permission was blocked by the browser. Tap the lock/site-settings icon in your address bar, allow Camera, and tap Start Camera again (or upload a QR image below)."
+        );
+      } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
+        setCameraError(
+          "No camera was detected on this device. Upload a QR screenshot below or use Manual Lookup."
+        );
+      } else if (errName === "NotReadableError") {
+        setCameraError(
+          "Camera is currently in use by another app. Close it and retry, or upload a QR image below."
+        );
+      } else {
+        setCameraError(
+          "Camera unavailable on this device. Upload a QR image below or use Manual Lookup."
+        );
+      }
       setCameraActive(false);
     }
   }, [selectedDeviceId, stopCamera, submitQrToken]);
+
+  const handleImageUpload = React.useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      setCameraError(null);
+      setBusy(true);
+      try {
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          setCameraError("Unable to read image on this browser.");
+          return;
+        }
+        ctx.drawImage(bitmap, 0, 0);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height, {
+          inversionAttempts: "attemptBoth",
+        });
+        if (!code?.data) {
+          setFeedback({
+            outcome: "invalid_ticket",
+            message: "No readable QR code found in that image. Try a clearer crop.",
+          });
+          return;
+        }
+        await submitQrToken(code.data, true);
+      } catch {
+        setCameraError("Could not decode the selected image. Please try another file.");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [submitQrToken]
+  );
 
   React.useEffect(() => {
     return () => stopCamera();
@@ -444,7 +501,7 @@ export function QrScannerClient({ events }: { events: EventOption[] }) {
             </select>
           )}
 
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             {!cameraActive ? (
               <Button type="button" variant="primary" size="lg" className="w-full" onClick={startCamera}>
                 <Camera className="h-5 w-5" />
@@ -456,6 +513,16 @@ export function QrScannerClient({ events }: { events: EventOption[] }) {
                 Stop Camera
               </Button>
             )}
+            <label className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:border-brand-gold hover:bg-white/[0.08]">
+              <Upload className="h-4 w-4 text-brand-gold" />
+              Scan QR Image
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={handleImageUpload}
+              />
+            </label>
           </div>
         </div>
       ) : (
