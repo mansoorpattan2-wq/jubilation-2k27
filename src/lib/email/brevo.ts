@@ -7,6 +7,11 @@ import {
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 
+export interface BrevoAttachment {
+  name: string;
+  content: string; // base64-encoded content
+}
+
 export interface SendBrevoEmailInput {
   toEmail: string;
   toName: string;
@@ -14,6 +19,7 @@ export interface SendBrevoEmailInput {
   htmlContent: string;
   textContent: string;
   tags?: string[];
+  attachments?: BrevoAttachment[];
 }
 
 export interface SendBrevoEmailResult {
@@ -44,7 +50,7 @@ export async function sendViaBrevo(
     };
   }
 
-  const payload = {
+  const payload: Record<string, unknown> = {
     sender: {
       name: config.senderName,
       email: config.senderEmail,
@@ -60,6 +66,13 @@ export async function sendViaBrevo(
     textContent: input.textContent,
     tags: input.tags?.slice(0, 4) ?? ["jubilation-2k27"],
   };
+
+  if (input.attachments && input.attachments.length > 0) {
+    payload.attachment = input.attachments.slice(0, 20).map((att) => ({
+      name: sanitizeHeaderValue(att.name, 100),
+      content: att.content,
+    }));
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10_000);

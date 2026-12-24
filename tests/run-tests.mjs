@@ -8,7 +8,6 @@ const outDir = path.join(os.tmpdir(), "jubilation-2k27-tests");
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-// Compile pure email modules + test suite using project TypeScript (zero extra deps)
 const tscPath = path.join(root, "node_modules", "typescript", "bin", "tsc");
 execFileSync(
   process.execPath,
@@ -24,16 +23,20 @@ execFileSync(
     "--rootDir", root,
     "--types", "node",
     "tests/email-automation.test.ts",
+    "tests/qr-attendance.test.ts",
     "src/lib/email/config.ts",
     "src/lib/email/template.ts",
     "src/lib/email/brevo.ts",
     "src/lib/email/delivery.ts",
+    "src/lib/qr/tokens.ts",
+    "src/lib/qr/tickets.ts",
+    "src/lib/qr/email-template.ts",
+    "src/lib/qr/email-delivery.ts",
     "src/config/site.ts",
   ],
   { stdio: "inherit" }
 );
 
-// Shim Next.js virtual `server-only` module and `@/` path alias during Node tests
 const shimPath = path.join(outDir, "register-shim.js");
 fs.writeFileSync(
   shimPath,
@@ -56,8 +59,16 @@ fs.writeFileSync(path.join(outDir, "noop.js"), "module.exports = {};\n");
 try {
   execFileSync(
     process.execPath,
-    ["-r", shimPath, "--test", path.join(outDir, "tests", "email-automation.test.js")],
-    { stdio: "inherit" }
+    [
+      "-r", shimPath,
+      "--test",
+      path.join(outDir, "tests", "email-automation.test.js"),
+      path.join(outDir, "tests", "qr-attendance.test.js"),
+    ],
+    {
+      stdio: "inherit",
+      env: { ...process.env, NODE_PATH: path.join(root, "node_modules") },
+    }
   );
 } finally {
   fs.rmSync(outDir, { recursive: true, force: true });

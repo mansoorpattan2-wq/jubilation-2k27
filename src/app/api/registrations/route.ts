@@ -7,6 +7,8 @@ import {
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getEventBySlug } from "@/features/events/repository";
 import { sendRegistrationConfirmationEmail } from "@/lib/email/delivery";
+import { issueTicketsForRegistration } from "@/lib/qr/tickets";
+import { sendQrTicketsEmail } from "@/lib/qr/email-delivery";
 
 export async function POST(req: NextRequest) {
   const ip =
@@ -231,6 +233,41 @@ export async function POST(req: NextRequest) {
       "Registration saved successfully! However, the confirmation email could not be delivered right now — our organizers can retry it shortly.",
   };
 
+  // Issue event-specific QR tickets & send SEPARATE QR email (never affects registration or confirmation email!)
+  let qrTicketStatus: {
+    issuedCount: number;
+    emailSent: boolean;
+    emailStatus: string;
+  } = { issuedCount: 0, emailSent: false, emailStatus: "skipped" };
+
+  try {
+    const issued = await issueTicketsForRegistration(adminSupabase, inserted.id);
+    if (issued.tickets.length > 0) {
+      const qrEmail = await sendQrTicketsEmail(
+        adminSupabase,
+        inserted.id,
+        issued.tickets
+      );
+      qrTicketStatus = {
+        issuedCount: issued.tickets.length,
+        emailSent: qrEmail.sent,
+        emailStatus: qrEmail.status,
+      };
+    } else if (issued.error) {
+      qrTicketStatus = {
+        issuedCount: 0,
+        emailSent: false,
+        emailStatus: "pending_migration",
+      };
+    }
+  } catch {
+    qrTicketStatus = {
+      issuedCount: 0,
+      emailSent: false,
+      emailStatus: "failed",
+    };
+  }
+
   return NextResponse.json(
     {
       referenceCode: inserted.reference_code,
@@ -239,6 +276,9 @@ export async function POST(req: NextRequest) {
       status: "submitted",
       emailNotificationSent: emailResult.sent,
       emailDeliveryStatus: emailResult.status,
+      qrTicketsIssued: qrTicketStatus.issuedCount,
+      qrEmailSent: qrTicketStatus.emailSent,
+      qrEmailDeliveryStatus: qrTicketStatus.emailStatus,
       note: noteByStatus[emailResult.status] ?? noteByStatus.failed,
     },
     { status: 201 }
