@@ -624,5 +624,57 @@ where not exists (
   select 1 from public.coordinators c where c.full_name = v.full_name and c.role_type = v.role_type
 );
 
+-- Explicit schema & table grants (required on newer Supabase Postgres 17 projects)
+grant usage on schema public to anon, authenticated, service_role;
+
+-- Service role (server-side API routes only): full access
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+-- Public anon role: read-only catalog + safe lookup RPC ONLY (NO access to registrations/profiles/audit_logs)
+revoke all on all tables in schema public from anon;
+grant select on
+  public.categories,
+  public.departments,
+  public.events,
+  public.event_rules,
+  public.event_schedules,
+  public.coordinators,
+  public.sponsors,
+  public.announcements,
+  public.site_settings
+to anon;
+grant execute on function public.lookup_registration_status(text, text) to anon, authenticated;
+
+-- Authenticated role: RLS strictly restricts writes & private reads to authorized admins/organizers
+grant select on
+  public.categories,
+  public.departments,
+  public.events,
+  public.event_rules,
+  public.event_schedules,
+  public.coordinators,
+  public.sponsors,
+  public.announcements,
+  public.site_settings
+to authenticated;
+grant select, insert, update, delete on
+  public.profiles,
+  public.categories,
+  public.departments,
+  public.events,
+  public.event_rules,
+  public.event_schedules,
+  public.coordinators,
+  public.registrations,
+  public.registration_members,
+  public.sponsors,
+  public.announcements,
+  public.site_settings,
+  public.audit_logs
+to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- Reload PostgREST schema cache immediately
 notify pgrst, 'reload schema';
