@@ -229,6 +229,103 @@
   animation: footer-shimmer 5.2s ease-in-out infinite;
 }
 
+@keyframes footer-letter-wave {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+    filter: drop-shadow(0 12px 26px rgba(133, 20, 95, 0.38));
+  }
+  20% {
+    transform: translate3d(0, -10px, 0) scale(1.045);
+    filter: drop-shadow(0 0px 26px rgba(255, 201, 40, 0.65));
+  }
+  40% {
+    transform: translate3d(0, 2px, 0) scale(0.99);
+    filter: drop-shadow(0 12px 26px rgba(133, 20, 95, 0.38));
+  }
+}
+
+@keyframes footer-letter-wave-year {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+    filter: drop-shadow(0 10px 30px rgba(255, 91, 37, 0.48));
+  }
+  20% {
+    transform: translate3d(0, -13px, 0) scale(1.07);
+    filter: drop-shadow(0 0px 34px rgba(255, 201, 40, 0.85));
+  }
+  40% {
+    transform: translate3d(0, 2px, 0) scale(0.99);
+    filter: drop-shadow(0 10px 30px rgba(255, 91, 37, 0.48));
+  }
+}
+
+@keyframes footer-ember-rise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(var(--ember-drift, 16px), -260px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes footer-orb-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes footer-orbit-breathe {
+  0%, 100% {
+    transform: translate(-50%, -50%) scaleX(1) scaleY(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(-50%, -50%) scaleX(1.05) scaleY(0.94);
+    opacity: 1;
+  }
+}
+
+.footer-letter-live {
+  animation: footer-shimmer 6s ease-in-out infinite, footer-letter-wave 3.4s ease-in-out infinite;
+}
+
+.footer-letter-live-year {
+  animation: footer-shimmer 4.6s ease-in-out infinite, footer-letter-wave-year 3.4s ease-in-out infinite;
+}
+
+.footer-ember {
+  background: radial-gradient(circle, #fff3b8 0%, #ffc928 45%, #ff5b25 100%);
+  box-shadow: 0 0 12px rgba(255, 201, 40, 0.85);
+  animation-name: footer-ember-rise;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
+.footer-ambient-orb {
+  animation: footer-orb-pulse 6.5s ease-in-out infinite;
+}
+
+.footer-orbit-ring {
+  animation: footer-orbit-breathe 7.2s ease-in-out infinite;
+}
+
+.footer-orbit-ring-reverse {
+  animation: footer-orbit-breathe 5.8s ease-in-out infinite reverse;
+}
+
 .footer-wordmark-reflection {
   transform: scaleY(-0.42);
   transform-origin: top center;
