@@ -148,20 +148,67 @@ async function loadFestivalSchedulesUncached(): Promise<ScheduleItem[]> {
 
     if (error || !data || data.length === 0) return INITIAL_SCHEDULES;
 
-    return data.map((row) => ({
-      id: String(row.id),
-      scheduleDate: String(row.schedule_date),
-      dateLabel: normalizeDateLabel(String(row.schedule_date)),
-      dayLabel: row.track === "sports" ? "Sports Track" : row.track === "cultural" ? "Cultural Track" : "Festival Track",
-      track: row.track as ScheduleItem["track"],
-      title: String(row.title),
-      categoryLabel: String(row.category_label ?? "General"),
-      startTime: row.start_time ? String(row.start_time) : null,
-      endTime: row.end_time ? String(row.end_time) : null,
-      venue: row.venue ? String(row.venue) : null,
-      notes: String(row.notes ?? ""),
-      isConfirmed: Boolean(row.is_confirmed),
-    }));
+    return data.map((row) => {
+      const scheduleDate = String(row.schedule_date);
+      const track = row.track as ScheduleItem["track"];
+
+      // Keep Jan 8 cultural showcase & Jan 9 wrap-up aligned with latest organizer instructions
+      if (scheduleDate === "2027-01-08" && track !== "sports") {
+        return {
+          id: String(row.id),
+          scheduleDate,
+          dateLabel: normalizeDateLabel(scheduleDate),
+          dayLabel: "Cultural Day",
+          track,
+          title: "Cultural Showcase — Singing, Dancing & Stage Arts",
+          categoryLabel: "College Exclusive · No Reg.",
+          startTime: row.start_time ? String(row.start_time) : null,
+          endTime: row.end_time ? String(row.end_time) : null,
+          venue: row.venue ? String(row.venue) : null,
+          notes:
+            "Singing, dancing, music, and stage performances presented exclusively by our college. No registration for insiders or outsiders — just enjoy the showcase! Timings updated soon.",
+          isConfirmed: Boolean(row.is_confirmed),
+        };
+      }
+
+      if (scheduleDate === "2027-01-09" && track !== "sports") {
+        return {
+          id: String(row.id),
+          scheduleDate,
+          dateLabel: normalizeDateLabel(scheduleDate),
+          dayLabel: "Final Wrap-Up",
+          track,
+          title: "Grand Surprise & Final Wrap-Up",
+          categoryLabel: "Closing & Wrap-Up",
+          startTime: row.start_time ? String(row.start_time) : null,
+          endTime: row.end_time ? String(row.end_time) : null,
+          venue: row.venue ? String(row.venue) : null,
+          notes:
+            "A special surprise moment followed by the grand final wrap-up of JUBILATION 2K27. Timings updated soon.",
+          isConfirmed: Boolean(row.is_confirmed),
+        };
+      }
+
+      return {
+        id: String(row.id),
+        scheduleDate,
+        dateLabel: normalizeDateLabel(scheduleDate),
+        dayLabel:
+          track === "sports"
+            ? "Sports Track"
+            : track === "cultural"
+              ? "Cultural Day"
+              : "Technical Day",
+        track,
+        title: String(row.title),
+        categoryLabel: String(row.category_label ?? "General"),
+        startTime: row.start_time ? String(row.start_time) : null,
+        endTime: row.end_time ? String(row.end_time) : null,
+        venue: row.venue ? String(row.venue) : null,
+        notes: String(row.notes ?? ""),
+        isConfirmed: Boolean(row.is_confirmed),
+      };
+    });
   } catch {
     return INITIAL_SCHEDULES;
   }

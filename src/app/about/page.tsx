@@ -1,15 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Award, CheckCircle2, FileText } from "lucide-react";
+import { Award, CheckCircle2, FileText, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "About JUBILATION 2K27, Narasaraopeta Engineering College (Autonomous), NIPS, accreditations, and official festival poster source of truth.",
+    "About JUBILATION 2K27, Narasaraopeta Engineering College (Autonomous), NIPS (Autonomous), accreditations, and official festival poster source of truth.",
 };
+
+const nipsHighlights = [
+  { label: "NAAC A+", detail: "Cycle-1 Accredited" },
+  { label: "ISO 9001:2015", detail: "Certified Institution" },
+  { label: "PCI Approved", detail: "New Delhi" },
+  { label: "JNTUK Affiliated", detail: "Permanent · Code: CD" },
+  { label: "UGC Recognized", detail: "Section 2(f) & 12(B)" },
+  { label: "ESTD: 2007", detail: "Autonomous Pharmacy College" },
+];
 
 export default function AboutPage() {
   return (
@@ -28,49 +37,54 @@ export default function AboutPage() {
           </p>
         </div>
 
+        {/* NEC & NIPS Side by Side */}
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
-            <div className="mb-5 flex items-center gap-4">
-              <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-md">
-                <Image
-                  src="/logos/nec-logo.png"
-                  alt="Narasaraopeta Engineering College Official Logo"
-                  width={180}
-                  height={120}
-                  className="h-full w-full object-contain"
-                />
+          {/* NEC Card */}
+          <div className="flex flex-col justify-between rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
+            <div>
+              <div className="mb-5 flex items-center gap-4">
+                <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-md">
+                  <Image
+                    src="/logos/nec-logo.png"
+                    alt="Narasaraopeta Engineering College Official Logo"
+                    width={180}
+                    height={120}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-md">
+                  <Image
+                    src="/logos/nec-29-years.png"
+                    alt="29 Years of Excellence"
+                    width={100}
+                    height={100}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
               </div>
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-md">
-                <Image
-                  src="/logos/nec-29-years.png"
-                  alt="29 Years of Excellence"
-                  width={100}
-                  height={100}
-                  className="h-full w-full object-contain"
-                />
-              </div>
+              <h2 className="font-heading text-2xl font-bold text-white">
+                {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status})
+              </h2>
+              <p className="mt-2 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9370]">
+                {SITE_CONFIG.institution.milestone}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
+                {SITE_CONFIG.institution.affiliation}
+              </p>
+              <p className="mt-2 flex items-start gap-1.5 text-sm text-ink-muted">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange/80" />
+                <span>{SITE_CONFIG.institution.address}</span>
+              </p>
             </div>
-            <h2 className="font-heading text-2xl font-bold text-white">
-              {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status})
-            </h2>
-            <p className="mt-2 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9370]">
-              {SITE_CONFIG.institution.milestone}
-            </p>
-            <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-              {SITE_CONFIG.institution.affiliation}
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">
-              {SITE_CONFIG.institution.address}
-            </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {SITE_CONFIG.institution.accreditations.map((a) => (
                 <div
                   key={a.label}
                   className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5"
                 >
                   <div className="flex items-center gap-1.5 font-display text-xs font-bold text-white">
-                    <Award className="h-3.5 w-3.5 text-brand-gold" />
+                    <Award className="h-3.5 w-3.5 shrink-0 text-brand-gold" />
                     {a.label}
                   </div>
                   <div className="mt-1 text-[11px] text-ink-muted">{a.detail}</div>
@@ -79,57 +93,98 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
-            <h2 className="font-heading text-2xl font-bold text-white">
-              Official Poster Guidelines
-            </h2>
-            <p className="mt-2 text-sm text-ink-secondary">
-              Summary of participation rules printed on the official JUBILATION 2K27 poster (subject to organizer confirmation prior to event launch):
-            </p>
-            <ul className="mt-6 space-y-3">
-              {SITE_CONFIG.posterGuidelines.map((g) => (
-                <li
-                  key={g.label}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm"
-                >
-                  <span className="inline-flex items-center gap-2 text-ink-secondary">
-                    <CheckCircle2 className="h-4 w-4 text-brand-gold" />
-                    {g.label}
-                  </span>
-                  <span className="font-display font-bold text-white">
-                    {g.value}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {/* NIPS Card — Right beside NEC */}
+          <div className="flex flex-col justify-between rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
+            <div>
+              <div className="mb-5 flex items-center gap-4">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-md">
+                  <Image
+                    src="/logos/nips-logo.png"
+                    alt="Narasaraopeta Institute of Pharmaceutical Sciences Official Logo"
+                    width={100}
+                    height={100}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <span className="rounded-full border border-brand-gold/35 bg-brand-gold/10 px-3 py-1 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-gold">
+                  Institutional Partner
+                </span>
+              </div>
+              <h2 className="font-heading text-2xl font-bold text-white">
+                {SITE_CONFIG.associatedInstitution.name} (Autonomous)
+              </h2>
+              <p className="mt-2 font-display text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold">
+                {SITE_CONFIG.associatedInstitution.established} &middot; PHARMACORE-27
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
+                A premier autonomous pharmacy institution located on the Kotappakonda Road campus in Narasaraopet, dedicated to pharmaceutical education, research, and hands-on scientific innovation. NIPS co-hosts JUBILATION 2K27 with its flagship{" "}
+                <strong className="text-white">PHARMACORE-27</strong> track spanning Quiz, Poster Presentation, and Innovative Hub.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-muted">
+                {SITE_CONFIG.associatedInstitution.phones.map((phone) => (
+                  <a
+                    key={phone}
+                    href={`tel:${phone.replace(/\s+/g, "")}`}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                  >
+                    <Phone className="h-3.5 w-3.5 text-brand-orange/80" />
+                    {phone}
+                  </a>
+                ))}
+              </div>
+            </div>
 
-            <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-md">
-                <Image
-                  src="/logos/nips-logo.png"
-                  alt="Narasaraopeta Institute of Pharmaceutical Sciences Official Logo"
-                  width={100}
-                  height={100}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <div>
-                <h3 className="font-heading text-lg font-bold text-white">
-                  {SITE_CONFIG.associatedInstitution.name}
-                </h3>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  {SITE_CONFIG.associatedInstitution.established} &middot;{" "}
-                  {SITE_CONFIG.associatedInstitution.location}
-                </p>
-              </div>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {nipsHighlights.map((h) => (
+                <div
+                  key={h.label}
+                  className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5"
+                >
+                  <div className="flex items-center gap-1.5 font-display text-xs font-bold text-white">
+                    <Award className="h-3.5 w-3.5 shrink-0 text-brand-gold" />
+                    {h.label}
+                  </div>
+                  <div className="mt-1 text-[11px] text-ink-muted">{h.detail}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
+        {/* Official Poster Guidelines — Below NEC & NIPS */}
+        <section className="mt-8 rounded-[22px] border border-white/10 bg-[#1e0b2a]/80 p-8">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-heading text-2xl font-bold text-white">
+                Official Poster Guidelines
+              </h2>
+              <p className="mt-1.5 text-sm text-ink-secondary">
+                Summary of participation rules printed on the official JUBILATION 2K27 poster (subject to organizer confirmation prior to event launch):
+              </p>
+            </div>
+          </div>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {SITE_CONFIG.posterGuidelines.map((g) => (
+              <li
+                key={g.label}
+                className="flex flex-col justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 text-sm"
+              >
+                <span className="inline-flex items-center gap-2 text-ink-secondary">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-gold" />
+                  {g.label}
+                </span>
+                <span className="font-display text-lg font-bold text-white">
+                  {g.value}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Official Poster Reference */}
         <section
           id="poster-reference"
-          className="mt-16 rounded-[24px] border border-white/10 bg-[#14071c] p-6 sm:p-10"
+          className="mt-14 rounded-[24px] border border-white/10 bg-[#14071c] p-6 sm:p-10"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

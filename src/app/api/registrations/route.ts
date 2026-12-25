@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
   // Single targeted query for the selected event (avoids loading all 27 events per submit!)
   const { data: eventRow, error: eventErr } = await adminSupabase
     .from("events")
-    .select("id, title, subtitle, team_size_max, max_capacity, registration_status, departments:department_id (name)")
+    .select("id, title, subtitle, team_size_max, max_capacity, registration_status, departments:department_id (name), categories:category_id (slug)")
     .eq("slug", data.eventSlug)
     .eq("is_published", true)
     .single();
@@ -75,6 +75,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: "Selected competition was not found." },
       { status: 404 }
+    );
+  }
+
+  const categoryObj = eventRow.categories as unknown as { slug: string } | null;
+  if (categoryObj?.slug === "cultural") {
+    return NextResponse.json(
+      { error: "Cultural events are a college-only showcase and do not accept registrations." },
+      { status: 403 }
     );
   }
 

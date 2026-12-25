@@ -14,7 +14,9 @@ export const metadata: Metadata = {
 export const revalidate = 120;
 
 export default async function RegisterPage() {
-  const { events } = await getFestivalEvents();
+  const { events: allEvents } = await getFestivalEvents();
+  // Cultural performances are a college-only showcase with no registrations (insiders or outsiders).
+  const events = allEvents.filter((event) => event.categorySlug !== "cultural");
   const backendConfigured = isSupabaseAdminConfigured();
 
   return (

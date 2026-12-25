@@ -45,7 +45,9 @@ export default async function SchedulePage() {
         <div className="mt-8 flex items-start gap-3 rounded-2xl border border-brand-gold/30 bg-brand-gold/[0.07] p-5 text-sm text-white/90">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-gold" />
           <p>
-            Exact venues, hall numbers, and hourly reporting times will be updated soon. Prizes are a <strong>surprise reveal at the venue</strong> — bring your best team and get ready!
+            Exact venues, hall numbers, and hourly reporting times will be updated soon. Technical events feature{" "}
+            <strong>surprise prizes revealed at the venue</strong>. Cultural performances (Singing, Dancing &amp; Stage Acts) are a{" "}
+            <strong>college-only showcase with no registration</strong> (for insiders or outsiders). Jan 9 concludes with a special surprise and final wrap-up.
           </p>
         </div>
 
@@ -92,10 +94,22 @@ export default async function SchedulePage() {
                       <MapPin className="h-3.5 w-3.5 text-brand-orange" />
                       <span>{item.venue ?? "Venue will be updated soon"}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-brand-gold">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Surprise prizes revealed at the venue</span>
-                    </div>
+                    {item.scheduleDate === "2027-01-09" ? (
+                      <div className="flex items-center gap-2 text-brand-gold">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>Just a surprise &amp; final wrap-up</span>
+                      </div>
+                    ) : item.scheduleDate === "2027-01-08" ? (
+                      <div className="flex items-center gap-2 text-[#ff9370]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>College-only showcase &middot; No registration</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-brand-gold">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>Surprise prizes revealed at the venue</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

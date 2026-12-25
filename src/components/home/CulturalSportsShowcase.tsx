@@ -81,18 +81,30 @@ export function CulturalSportsShowcase() {
             </div>
 
             <div className="bg-[#1b0a26] p-7 sm:p-9">
-              <div className="flex items-center gap-2.5 text-brand-gold">
-                <Music className="h-5 w-5" />
-                <span className="font-display text-xs font-semibold uppercase tracking-[0.18em]">
-                  Cultural Showcase &middot; 8–9 Jan
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-brand-gold">
+                  <Music className="h-5 w-5" />
+                  <span className="font-display text-xs font-semibold uppercase tracking-[0.18em]">
+                    Cultural Showcase &middot; 8–9 Jan
+                  </span>
+                </div>
+                <span className="rounded-full border border-brand-orange/35 bg-brand-orange/10 px-2.5 py-0.5 font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[#ff9370]">
+                  Showcase Only
                 </span>
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-ink-secondary">
-                Cultural performances and main-stage highlights take place on 8th &amp; 9th January 2027 per the official poster. Performance lineup and registration instructions will be published once confirmed.
+              <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 font-heading text-lg font-semibold text-white">
+                <li>Singing</li>
+                <li>Dancing</li>
+                <li>Live Music</li>
+                <li>Stage Acts</li>
+              </ul>
+              <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
+                Conducted exclusively by our college &mdash; not open to outsiders.{" "}
+                <strong className="text-white">No registration</strong> for insiders or outsiders; just come and enjoy the show!
               </p>
-              <div className="mt-6">
+              <div className="mt-5">
                 <Button asChild size="sm" variant="secondary">
-                  <Link href="/about#poster-reference">View Official Poster</Link>
+                  <Link href="/events?category=cultural">View Showcase Details</Link>
                 </Button>
               </div>
             </div>

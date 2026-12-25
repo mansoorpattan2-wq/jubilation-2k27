@@ -98,9 +98,11 @@ export function CategoryShowcase({ categories }: { categories: CategoryRecord[] 
                       {cat.description}
                     </p>
                     <p className="mt-4 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-gold">
-                      {cat.eventCount > 0
-                        ? `${cat.eventCount} Verified Competitions`
-                        : "Lineup Pending Confirmation"}
+                      {cat.slug === "cultural"
+                        ? "College Showcase · No Registration"
+                        : cat.eventCount > 0
+                          ? `${cat.eventCount} Verified Competitions`
+                          : "Lineup Pending Confirmation"}
                     </p>
                   </div>
                 </Link>
