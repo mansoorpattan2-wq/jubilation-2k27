@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Outfit, Space_Grotesk } from "next/font/google";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { FestivalCursor } from "@/components/ui/FestivalCursor";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
 
@@ -99,6 +100,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <FestivalCursor />
         <Navbar />
         <main id="main-content" className="min-h-screen">
           {children}

@@ -345,6 +345,84 @@
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 90%);
 }
 
+/* Physics-driven JUBILATION 2K27 Custom Cursor (fine-pointer desktop only) */
+@media (pointer: fine) and (hover: hover) {
+  html.has-festival-cursor,
+  html.has-festival-cursor body,
+  html.has-festival-cursor a,
+  html.has-festival-cursor button,
+  html.has-festival-cursor select,
+  html.has-festival-cursor summary,
+  html.has-festival-cursor [role="button"] {
+    cursor: none !important;
+  }
+
+  html.has-festival-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+  html.has-festival-cursor textarea,
+  html.has-festival-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
+
+.festival-cursor-aura {
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 201, 40, 0.09) 0%,
+    rgba(255, 91, 37, 0.06) 36%,
+    rgba(133, 20, 95, 0.06) 62%,
+    transparent 76%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.festival-cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 201, 40, 0.72);
+  box-shadow:
+    0 0 18px rgba(255, 91, 37, 0.28),
+    inset 0 0 10px rgba(133, 20, 95, 0.22);
+  transition:
+    opacity 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.festival-cursor-ring[data-mode="hover"] {
+  border-color: rgba(255, 201, 40, 0.95);
+  background-color: rgba(255, 91, 37, 0.14);
+  box-shadow:
+    0 0 28px rgba(255, 201, 40, 0.42),
+    inset 0 0 14px rgba(255, 91, 37, 0.3);
+}
+
+.festival-cursor-ring[data-pressing="true"] {
+  border-color: #ffffff;
+  background-color: rgba(255, 201, 40, 0.22);
+  box-shadow: 0 0 32px rgba(255, 201, 40, 0.65);
+}
+
+.festival-cursor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: linear-gradient(135deg, #ffffff 0%, #ffc928 55%, #ff5b25 100%);
+  box-shadow:
+    0 0 12px rgba(255, 201, 40, 0.95),
+    0 0 22px rgba(255, 91, 37, 0.65);
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+.festival-cursor-dot[data-mode="hover"] {
+  background: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.95);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
