@@ -364,20 +364,6 @@
   }
 }
 
-.festival-cursor-aura {
-  width: 260px;
-  height: 260px;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 201, 40, 0.09) 0%,
-    rgba(255, 91, 37, 0.06) 36%,
-    rgba(133, 20, 95, 0.06) 62%,
-    transparent 76%
-  );
-  transition: opacity 0.25s ease;
-}
-
 .festival-cursor-ring {
   width: 34px;
   height: 34px;

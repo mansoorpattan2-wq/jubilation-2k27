@@ -44,7 +44,6 @@ export function FestivalCursor() {
   const [enabled, setEnabled] = React.useState(false);
 
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
-  const auraRef = React.useRef<HTMLDivElement | null>(null);
   const ringRef = React.useRef<HTMLDivElement | null>(null);
   const dotRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -64,10 +63,9 @@ export function FestivalCursor() {
     if (!enabled) return;
 
     const canvas = canvasRef.current;
-    const aura = auraRef.current;
     const ring = ringRef.current;
     const dot = dotRef.current;
-    if (!canvas || !aura || !ring || !dot) return;
+    if (!canvas || !ring || !dot) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -89,8 +87,6 @@ export function FestivalCursor() {
     let targetY = -120;
     let ringX = -120;
     let ringY = -120;
-    let auraX = -120;
-    let auraY = -120;
     let lastEmitX = -120;
     let lastEmitY = -120;
 
@@ -161,8 +157,6 @@ export function FestivalCursor() {
         visible = true;
         ringX = e.clientX;
         ringY = e.clientY;
-        auraX = e.clientX;
-        auraY = e.clientY;
         lastEmitX = e.clientX;
         lastEmitY = e.clientY;
         document.documentElement.classList.add("has-festival-cursor");
@@ -207,7 +201,6 @@ export function FestivalCursor() {
 
     const onMouseLeave = () => {
       visible = false;
-      aura.style.opacity = "0";
       ring.style.opacity = "0";
       dot.style.opacity = "0";
     };
@@ -232,8 +225,6 @@ export function FestivalCursor() {
 
       ringX += vx * 0.17;
       ringY += vy * 0.17;
-      auraX += (targetX - auraX) * 0.07;
-      auraY += (targetY - auraY) * 0.07;
 
       const targetRingScale = pressing ? hoverScale * 0.78 : hoverScale;
       smoothScale += (targetRingScale - smoothScale) * 0.2;
@@ -244,12 +235,10 @@ export function FestivalCursor() {
       const angleRad = speed > 0.8 ? Math.atan2(vy, vx) : 0;
 
       if (visible) {
-        aura.style.opacity = mode === "text" ? "0.2" : "1";
         ring.style.opacity = mode === "text" ? "0.25" : "1";
         dot.style.opacity = mode === "text" ? "0" : "1";
       }
 
-      aura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0) translate(-50%, -50%)`;
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${angleRad}rad) scale(${smoothScale * (1 + stretch)}, ${smoothScale * (1 - stretch * 0.55)})`;
       dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${smoothDotScale})`;
 
@@ -321,12 +310,6 @@ export function FestivalCursor() {
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
       aria-hidden="true"
     >
-      {/* Ambient soft spotlight following the pointer */}
-      <div
-        ref={auraRef}
-        className="festival-cursor-aura pointer-events-none fixed left-0 top-0 opacity-0 will-change-transform"
-      />
-
       {/* Sparks & click shockwaves canvas */}
       <canvas
         ref={canvasRef}
