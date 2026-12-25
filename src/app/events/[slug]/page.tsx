@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -8,7 +9,9 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Layers,
   MapPin,
+  Sparkles,
   Trophy,
   UserCheck,
   Users,
@@ -37,6 +40,14 @@ export async function generateMetadata({
   };
 }
 
+const fallbackImgByCat: Record<string, string> = {
+  technical: "/images/cat-technical.jpg",
+  cultural: "/images/cat-cultural.jpg",
+  sports: "/images/cat-sports.jpg",
+  management: "/images/cat-management.jpg",
+  pharmacy: "/images/cat-pharmacy.jpg",
+};
+
 export default async function EventDetailPage({
   params,
 }: {
@@ -46,20 +57,22 @@ export default async function EventDetailPage({
   const event = await getEventBySlug(slug);
   if (!event) notFound();
 
+  const imgSrc = event.image || fallbackImgByCat[event.categorySlug] || "/images/cat-technical.jpg";
+
   const metaItems = [
     {
       label: "Event Date",
-      value: event.eventDateLabel ?? "7–9 January 2027 (Exact day TBA)",
+      value: event.eventDateLabel ?? "7 January 2027",
       Icon: Calendar,
     },
     {
-      label: "Reporting Time",
-      value: event.reportingTime ?? "Pending confirmation",
+      label: "Timings",
+      value: event.reportingTime ?? "Will be updated soon",
       Icon: Clock,
     },
     {
       label: "Venue",
-      value: event.venue ?? "Pending confirmation",
+      value: event.venue ?? "Will be updated soon",
       Icon: MapPin,
     },
     {
@@ -71,18 +84,15 @@ export default async function EventDetailPage({
       label: "Registration Fee",
       value:
         event.feeStatus === "free"
-          ? "Free"
+          ? "FREE — No Registration Fee"
           : event.feeStatus === "paid" && event.registrationFee !== null
             ? `₹${event.registrationFee}`
             : "Pending confirmation",
       Icon: Wallet,
     },
     {
-      label: "Prize Information",
-      value:
-        event.prizeStatus === "confirmed" && event.prizeDetails
-          ? event.prizeDetails
-          : "Pending confirmation",
+      label: "Prizes",
+      value: "Surprise Reveal at Venue!",
       Icon: Trophy,
     },
   ];
@@ -98,39 +108,46 @@ export default async function EventDetailPage({
           Back to Events
         </Link>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-12">
-          {/* Primary Column */}
-          <div className="lg:col-span-8">
+        {/* Cinematic Event Banner Image */}
+        <div className="relative mt-6 h-[240px] w-full overflow-hidden rounded-[26px] border border-white/10 bg-[#14071c] sm:h-[320px]">
+          <Image
+            src={imgSrc}
+            alt={event.title}
+            fill
+            priority
+            sizes="(max-width: 1360px) 100vw, 1360px"
+            className="object-cover"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#17091F] via-[#17091F]/55 to-transparent"
+            aria-hidden="true"
+          />
+          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-9">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="gold">{event.departmentCode.replaceAll("_", " / ")}</Badge>
-              <Badge tone="purple">{event.categoryName}</Badge>
-              <Badge tone="default">
-                {event.division === "boys"
-                  ? "Boys Division"
-                  : event.division === "girls"
-                    ? "Girls Division"
-                    : "Open Division"}
-              </Badge>
-              <Badge tone={event.registrationStatus === "open" ? "open" : "pending"}>
-                {event.registrationStatus === "open" ? "Registration Open" : "Pending"}
-              </Badge>
+              {event.deptFestName && <Badge tone="orange">{event.deptFestName}</Badge>}
+              {event.feeStatus === "free" && <Badge tone="open">No Registration Fee</Badge>}
             </div>
-
-            <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl">
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
               {event.title}
             </h1>
             {event.subtitle && (
-              <p className="mt-2 font-display text-sm font-semibold uppercase tracking-[0.2em] text-[#ff9370]">
+              <p className="mt-1 font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#ff9370] sm:text-sm">
                 {event.subtitle}
               </p>
             )}
+          </div>
+        </div>
 
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+        <div className="mt-10 grid gap-10 lg:grid-cols-12">
+          {/* Primary Column */}
+          <div className="lg:col-span-8">
+            <p className="max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
               {event.fullDescription ?? event.shortDescription}
             </p>
 
             {/* Quick Facts Grid */}
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {metaItems.map((item) => (
                 <div
                   key={item.label}
@@ -147,16 +164,52 @@ export default async function EventDetailPage({
               ))}
             </div>
 
+            {/* Surprise Prize Tease Banner */}
+            <div className="mt-8 flex items-start gap-4 rounded-[22px] border border-brand-gold/35 bg-gradient-to-r from-[#260B38] via-[#85145F]/25 to-[#FF5B25]/15 p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-gold/15 text-brand-gold">
+                <Sparkles className="h-6 w-6" />
+              </div>
+              <div>
+                <h2 className="font-display text-xs font-bold uppercase tracking-[0.2em] text-brand-gold">
+                  Prizes &mdash; A Surprise Awaits!
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/90">
+                  {event.prizeDetails ??
+                    "The real reward stays under wraps until the lights hit the stage! Exciting surprise prizes and merit certificates will be unveiled live at the venue. Bring your sharpest skills and claim your spotlight."}
+                </p>
+              </div>
+            </div>
+
+            {/* What You Do & How It Works */}
+            {event.processSteps && event.processSteps.length > 0 && (
+              <div className="mt-10 rounded-[22px] border border-white/10 bg-[#1e0b2a]/65 p-7 sm:p-8">
+                <div className="flex items-center gap-2 text-brand-gold">
+                  <Layers className="h-5 w-5" />
+                  <h2 className="font-heading text-2xl font-bold text-white">
+                    What Happens &amp; How It Works
+                  </h2>
+                </div>
+                <ol className="mt-6 space-y-4">
+                  {event.processSteps.map((step, i) => (
+                    <li key={i} className="flex items-start gap-4">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand-gold/40 bg-brand-gold/10 font-display text-xs font-bold text-brand-gold">
+                        0{i + 1}
+                      </span>
+                      <p className="pt-1 text-sm leading-relaxed text-white/90">
+                        {step}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {/* Rules & Guidelines */}
-            <div className="mt-12 rounded-[22px] border border-white/10 bg-[#1e0b2a]/60 p-7 sm:p-8">
+            <div className="mt-8 rounded-[22px] border border-white/10 bg-[#1e0b2a]/60 p-7 sm:p-8">
               <h2 className="font-heading text-2xl font-bold text-white">
                 Rules &amp; Guidelines
               </h2>
-              <p className="mt-2 text-xs text-ink-muted">
-                Unconfirmed rules are transparently flagged and will be finalized by the organizing committee via the admin dashboard.
-              </p>
-
-              <ul className="mt-6 space-y-4">
+              <ul className="mt-5 space-y-4">
                 {event.rules.map((rule) => (
                   <li key={rule.id} className="flex items-start gap-3">
                     {rule.isConfirmed ? (
@@ -169,43 +222,25 @@ export default async function EventDetailPage({
                         {rule.ruleText}
                       </p>
                       <span className="mt-1 inline-block font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
-                        {rule.isConfirmed ? "Verified from Official Poster" : "Pending Confirmation"}
+                        {rule.isConfirmed ? "Verified from Official Poster" : "Final details announced soon"}
                       </span>
                     </div>
                   </li>
                 ))}
               </ul>
             </div>
-
-            {/* Objectives & Eligibility */}
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">
-                  Competition Objectives
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  {event.objectives ?? "Pending organizer confirmation."}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">
-                  Eligibility
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  {event.eligibility ?? "College students (detailed eligibility pending confirmation)."}
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Sticky Registration Sidebar */}
           <aside className="lg:col-span-4">
             <div className="sticky top-28 rounded-[24px] border border-brand-gold/25 bg-[#1e0b2a]/90 p-7 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]">
-              <span className="eyebrow">Registration</span>
+              <span className="eyebrow">
+                {event.feeStatus === "free" ? "Free Registration" : "Registration"}
+              </span>
               <h2 className="mt-3 font-heading text-2xl font-bold text-white">
                 Compete in {event.title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
                 {event.registrationDeadlineNote}
               </p>
 
@@ -216,18 +251,28 @@ export default async function EventDetailPage({
                     {event.departmentName}
                   </span>
                 </div>
-                <div className="flex items-start justify-between gap-4">
-                  <span>Poster Source</span>
-                  <span className="text-right text-white/85">
-                    {event.posterSourceNote ?? "Official poster"}
-                  </span>
-                </div>
-                {event.coordinatorNames && event.coordinatorNames.length > 0 && (
+                {event.associationLabel && (
+                  <div className="flex items-start justify-between gap-4">
+                    <span>In Association</span>
+                    <span className="text-right text-white/85">
+                      {event.associationLabel}
+                    </span>
+                  </div>
+                )}
+                {event.facultyCoordinators && event.facultyCoordinators.length > 0 && (
                   <div className="flex items-start justify-between gap-4">
                     <span className="inline-flex items-center gap-1">
                       <UserCheck className="h-3.5 w-3.5 text-brand-gold" />
-                      Coordinator(s)
+                      Faculty
                     </span>
+                    <span className="text-right text-white/85">
+                      {event.facultyCoordinators.join(", ")}
+                    </span>
+                  </div>
+                )}
+                {event.coordinatorNames && event.coordinatorNames.length > 0 && (
+                  <div className="flex items-start justify-between gap-4">
+                    <span>Students</span>
                     <span className="text-right text-white/85">
                       {event.coordinatorNames.join(", ")}
                     </span>
@@ -238,7 +283,7 @@ export default async function EventDetailPage({
               <div className="mt-6 space-y-3">
                 <Button asChild size="lg" variant="primary" className="w-full">
                   <Link href={`/register?event=${event.slug}`}>
-                    Register for This Event
+                    Register Now {event.feeStatus === "free" ? "— Free" : ""}
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
                 </Button>

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight, Calendar, Clock, MapPin } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Calendar, Clock, MapPin, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ScheduleMarqueeBanner } from "@/components/home/ScheduleTimeline";
 import { getFestivalSchedules } from "@/features/events/repository";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Schedule",
   description:
-    "Official JUBILATION 2K27 date schedule: Sports (6–7 Jan 2027), Main Festival (7–9 Jan 2027), and Cultural events (8–9 Jan 2027).",
+    "JUBILATION 2K27 Schedule: Sports (6–7 Jan 2027), All Technical Events (7 Jan 2027), and Cultural (8–9 Jan 2027).",
 };
 
 export const revalidate = 120;
@@ -20,8 +21,11 @@ export default async function SchedulePage() {
   const mainItems = schedules.filter((s) => s.track !== "sports");
 
   return (
-    <div className="min-h-screen bg-bg-primary pb-24 pt-32 sm:pt-36">
-      <div className="container-festival">
+    <div className="min-h-screen bg-bg-primary pb-24 pt-28 sm:pt-32">
+      {/* Traveling animated date marquee */}
+      <ScheduleMarqueeBanner />
+
+      <div className="container-festival pt-12">
         <div className="max-w-3xl">
           <span className="eyebrow">
             <span className="h-px w-8 bg-brand-gold" />
@@ -31,58 +35,71 @@ export default async function SchedulePage() {
             Confirmed dates &amp; tracks.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
-            Main festival runs <strong>{SITE_CONFIG.dates.mainVerbose}</strong>,
-            inter-collegiate sports run <strong>{SITE_CONFIG.dates.sportsDisplay}</strong>,
-            and cultural activities span <strong>{SITE_CONFIG.dates.culturalDisplay}</strong>.
+            <strong>All Technical Events</strong> are happening on{" "}
+            <strong className="text-brand-gold">7 January 2027</strong>. Sports run{" "}
+            <strong>{SITE_CONFIG.dates.sportsDisplay}</strong>, and Cultural evenings span{" "}
+            <strong>{SITE_CONFIG.dates.culturalDisplay}</strong>.
           </p>
         </div>
 
-        <div className="mt-10 flex items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 text-sm text-amber-100">
+        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-brand-gold/30 bg-brand-gold/[0.07] p-5 text-sm text-white/90">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-gold" />
           <p>
-            Exact hourly slots, lab/hall allocations, and match fixtures are not printed on the initial poster and will be published here directly by organizers once confirmed.
+            Exact venues, hall numbers, and hourly reporting times will be updated soon. Prizes are a <strong>surprise reveal at the venue</strong> — bring your best team and get ready!
           </p>
         </div>
 
-        {/* Main Festival Track */}
-        <section className="mt-14">
+        {/* Main Festival Track with traveling light beam */}
+        <section className="relative mt-14">
           <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
             Main Festival Track (7–9 January 2027)
           </h2>
-          <div className="mt-6 grid gap-5 lg:grid-cols-3">
-            {mainItems.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col justify-between rounded-[20px] border border-white/10 bg-[#1e0b2a]/80 p-6"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-display text-sm font-bold text-brand-gold">
-                      <Calendar className="h-4 w-4" />
-                      {item.dateLabel}
-                    </span>
-                    <Badge tone="orange">{item.dayLabel}</Badge>
+          <div className="relative mt-8">
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 hidden h-[2px] overflow-hidden bg-white/10 lg:block"
+              aria-hidden="true"
+            >
+              <div className="h-full w-1/3 animate-beam-travel rounded-full bg-gradient-to-r from-transparent via-brand-gold to-brand-orange" />
+            </div>
+            <div className="grid gap-5 pt-6 lg:grid-cols-3">
+              {mainItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-[20px] border border-white/10 bg-[#1e0b2a]/85 p-6 transition-all hover:-translate-y-1 hover:border-brand-gold/40"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 font-display text-sm font-bold text-brand-gold">
+                        <Calendar className="h-4 w-4" />
+                        {item.dateLabel}
+                      </span>
+                      <Badge tone="orange">{item.dayLabel}</Badge>
+                    </div>
+                    <h3 className="mt-4 font-heading text-xl font-bold text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                      {item.notes}
+                    </p>
                   </div>
-                  <h3 className="mt-4 font-heading text-xl font-bold text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
-                    {item.notes}
-                  </p>
-                </div>
 
-                <div className="mt-6 space-y-2 border-t border-white/10 pt-4 text-xs text-ink-muted">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-brand-gold" />
-                    <span>{item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "Timings pending confirmation"}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5 text-brand-orange" />
-                    <span>{item.venue ?? "Venue pending confirmation"}</span>
+                  <div className="mt-6 space-y-2 border-t border-white/10 pt-4 text-xs text-ink-muted">
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-3.5 w-3.5 text-brand-gold" />
+                      <span>{item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "Timings will be updated soon"}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-3.5 w-3.5 text-brand-orange" />
+                      <span>{item.venue ?? "Venue will be updated soon"}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-brand-gold">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>Surprise prizes revealed at the venue</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
 
@@ -100,7 +117,7 @@ export default async function SchedulePage() {
             {sportsItems.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[20px] border border-brand-gold/25 bg-[#1e0b2a]/80 p-6"
+                className="flex flex-col justify-between rounded-[20px] border border-brand-gold/25 bg-[#1e0b2a]/85 p-6 transition-all hover:-translate-y-1 hover:border-brand-gold/60"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -122,11 +139,11 @@ export default async function SchedulePage() {
                   <div className="flex items-center gap-4">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-brand-gold" />
-                      {item.startTime ?? "Match times TBA"}
+                      {item.startTime ?? "Match times updated soon"}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="h-3.5 w-3.5 text-brand-orange" />
-                      {item.venue ?? "Grounds TBA"}
+                      {item.venue ?? "Grounds updated soon"}
                     </span>
                   </div>
                   <Link
@@ -144,7 +161,7 @@ export default async function SchedulePage() {
 
         <div className="mt-16 flex flex-wrap gap-4">
           <Button asChild size="lg" variant="primary">
-            <Link href="/register">Register Now</Link>
+            <Link href="/register">Register Now — Free</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
             <Link href="/events">Explore All Events</Link>

@@ -56,49 +56,64 @@ async function loadFestivalEventsUncached(): Promise<{
       return { events: INITIAL_EVENTS, source: "poster_seed" };
     }
 
+    const seedBySlug = new Map(INITIAL_EVENTS.map((e) => [e.slug, e]));
+
     const mapped: FestivalEvent[] = data.map((row: Record<string, unknown>) => {
+      const slug = String(row.slug);
+      const seed = seedBySlug.get(slug);
       const cat = row.categories as { slug: FestivalEvent["categorySlug"]; name: string } | null;
       const dep = row.departments as { code: FestivalEvent["departmentCode"]; name: string } | null;
       const rulesRaw = (row.event_rules as Array<{ id: string; rule_text: string; is_confirmed: boolean }>) ?? [];
 
       return {
         id: String(row.id),
-        slug: String(row.slug),
+        slug,
         title: String(row.title),
-        subtitle: row.subtitle ? String(row.subtitle) : null,
-        categorySlug: cat?.slug ?? "technical",
-        categoryName: cat?.name ?? "Technical",
-        departmentCode: dep?.code ?? "CSE_IT_MCA",
-        departmentName: dep?.name ?? "Department",
-        division: (row.division as FestivalEvent["division"]) ?? "open",
-        shortDescription: String(row.short_description ?? ""),
-        fullDescription: row.full_description ? String(row.full_description) : null,
-        objectives: row.objectives ? String(row.objectives) : null,
-        eligibility: row.eligibility ? String(row.eligibility) : null,
-        teamSizeMin: Number(row.team_size_min ?? 1),
-        teamSizeMax: Number(row.team_size_max ?? 1),
-        teamSizeLabel: String(row.team_size_label ?? "Pending confirmation"),
-        teamSizeConfirmed: Boolean(row.team_size_confirmed),
-        registrationFee: row.registration_fee !== null ? Number(row.registration_fee) : null,
-        feeStatus: (row.fee_status as FestivalEvent["feeStatus"]) ?? "pending",
-        prizeDetails: row.prize_details ? String(row.prize_details) : null,
-        prizeStatus: (row.prize_status as FestivalEvent["prizeStatus"]) ?? "pending",
-        eventDate: row.event_date ? String(row.event_date) : null,
-        eventDateLabel: row.event_date ? normalizeDateLabel(String(row.event_date)) : "7–9 Jan 2027 (TBA)",
-        reportingTime: row.reporting_time ? String(row.reporting_time) : null,
-        venue: row.venue ? String(row.venue) : null,
-        registrationDeadline: row.registration_deadline ? String(row.registration_deadline) : null,
-        registrationDeadlineNote: String(row.registration_deadline_note ?? "Pending organizer confirmation"),
+        subtitle: row.subtitle ? String(row.subtitle) : seed?.subtitle ?? null,
+        deptFestName: seed?.deptFestName ?? null,
+        image: seed?.image ?? null,
+        associationLabel: seed?.associationLabel ?? null,
+        processSteps: seed?.processSteps ?? [],
+        facultyCoordinators: seed?.facultyCoordinators ?? [],
+        coordinatorNames: seed?.coordinatorNames ?? [],
+        categorySlug: cat?.slug ?? seed?.categorySlug ?? "technical",
+        categoryName: cat?.name ?? seed?.categoryName ?? "Technical",
+        departmentCode: dep?.code ?? seed?.departmentCode ?? "CSE_IT_MCA",
+        departmentName: dep?.name ?? seed?.departmentName ?? "Department",
+        division: (row.division as FestivalEvent["division"]) ?? seed?.division ?? "open",
+        shortDescription: seed?.shortDescription ?? String(row.short_description ?? ""),
+        fullDescription: row.full_description ? String(row.full_description) : seed?.fullDescription ?? null,
+        objectives: row.objectives ? String(row.objectives) : seed?.objectives ?? null,
+        eligibility: row.eligibility ? String(row.eligibility) : seed?.eligibility ?? null,
+        teamSizeMin: Number(row.team_size_min ?? seed?.teamSizeMin ?? 1),
+        teamSizeMax: Number(row.team_size_max ?? seed?.teamSizeMax ?? 1),
+        teamSizeLabel: String(row.team_size_label ?? seed?.teamSizeLabel ?? "Pending confirmation"),
+        teamSizeConfirmed: Boolean(row.team_size_confirmed ?? seed?.teamSizeConfirmed),
+        registrationFee: row.registration_fee !== null ? Number(row.registration_fee) : seed?.registrationFee ?? null,
+        feeStatus: (row.fee_status !== "pending" ? row.fee_status : seed?.feeStatus ?? "pending") as FestivalEvent["feeStatus"],
+        prizeDetails: row.prize_details ? String(row.prize_details) : seed?.prizeDetails ?? null,
+        prizeStatus: (row.prize_status !== "pending" ? row.prize_status : seed?.prizeStatus ?? "pending") as FestivalEvent["prizeStatus"],
+        eventDate: row.event_date ? String(row.event_date) : seed?.eventDate ?? null,
+        eventDateLabel: row.event_date
+          ? normalizeDateLabel(String(row.event_date))
+          : seed?.eventDateLabel ?? "7 January 2027",
+        reportingTime: row.reporting_time ? String(row.reporting_time) : seed?.reportingTime ?? null,
+        venue: row.venue ? String(row.venue) : seed?.venue ?? null,
+        registrationDeadline: row.registration_deadline ? String(row.registration_deadline) : seed?.registrationDeadline ?? null,
+        registrationDeadlineNote: String(seed?.registrationDeadlineNote ?? row.registration_deadline_note ?? "Will be updated soon"),
         maxCapacity: row.max_capacity !== null ? Number(row.max_capacity) : null,
         registrationStatus: (row.registration_status as FestivalEvent["registrationStatus"]) ?? "open",
         isFeatured: Boolean(row.is_featured),
         isPublished: Boolean(row.is_published),
-        posterSourceNote: row.poster_source_note ? String(row.poster_source_note) : null,
-        rules: rulesRaw.map((r) => ({
-          id: r.id,
-          ruleText: r.rule_text,
-          isConfirmed: r.is_confirmed,
-        })),
+        posterSourceNote: row.poster_source_note ? String(row.poster_source_note) : seed?.posterSourceNote ?? null,
+        rules:
+          rulesRaw.length > 0
+            ? rulesRaw.map((r) => ({
+                id: r.id,
+                ruleText: r.rule_text,
+                isConfirmed: r.is_confirmed,
+              }))
+            : seed?.rules ?? [],
       };
     });
 

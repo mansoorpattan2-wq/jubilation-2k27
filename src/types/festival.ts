@@ -54,6 +54,11 @@ export interface FestivalEvent {
   slug: string;
   title: string;
   subtitle?: string | null;
+  deptFestName?: string | null;
+  image?: string | null;
+  associationLabel?: string | null;
+  processSteps?: string[];
+  facultyCoordinators?: string[];
   categorySlug: CategorySlug;
   categoryName: string;
   departmentCode: DepartmentCode;
