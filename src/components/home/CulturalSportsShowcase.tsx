@@ -100,20 +100,21 @@ export function CulturalSportsShowcase() {
               </ul>
               <div className="mt-4 grid grid-cols-3 gap-2">
                 {[
-                  { src: "/images/culturals/singing-1.webp", alt: "Singing highlight" },
-                  { src: "/images/culturals/dance-1.webp", alt: "Dance performance" },
-                  { src: "/images/culturals/celebrity-1.webp", alt: "Celebrity guest highlight" },
+                  { src: "/images/culturals/singing-1.jpg", alt: "Singing highlight" },
+                  { src: "/images/culturals/dance-1.jpg", alt: "Dance performance" },
+                  { src: "/images/culturals/guest-spotlight-1.jpg", alt: "Celebrity guest highlight" },
                 ].map((thumb) => (
                   <div
                     key={thumb.src}
                     className="relative h-14 overflow-hidden rounded-lg border border-white/15 bg-[#14071c]"
                   >
-                    <Image
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={thumb.src}
                       alt={thumb.alt}
-                      fill
-                      sizes="110px"
-                      className="object-cover object-[50%_20%]"
+                      loading="eager"
+                      style={{ objectPosition: "50% 20%" }}
+                      className="h-full w-full object-cover"
                     />
                   </div>
                 ))}

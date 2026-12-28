@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
@@ -18,85 +17,85 @@ interface GalleryItem {
   label: string;
   caption: string;
   group: "Singing" | "Dance" | "Celebrity Spotlight";
-  position?: string;
+  objectPosition: string;
 }
 
 const SINGING_PHOTOS: GalleryItem[] = [
   {
-    src: "/images/culturals/singing-1.webp",
+    src: "/images/culturals/singing-1.jpg",
     label: "Live Vocal Performance",
     caption: "Soulful melodies filling the NEC main stage",
     group: "Singing",
-    position: "object-[50%_18%]",
+    objectPosition: "50% 18%",
   },
   {
-    src: "/images/culturals/singing-2.webp",
+    src: "/images/culturals/singing-2.jpg",
     label: "Main Stage Concert",
     caption: "Full-house singing showcase under the festival lights",
     group: "Singing",
-    position: "object-center",
+    objectPosition: "50% 50%",
   },
   {
-    src: "/images/culturals/singing-3.webp",
+    src: "/images/culturals/singing-3.jpg",
     label: "Stage Vocalist",
     caption: "Electrifying crowd engagement & live vocals",
     group: "Singing",
-    position: "object-[50%_16%]",
+    objectPosition: "50% 16%",
   },
 ];
 
 const DANCE_PHOTOS: GalleryItem[] = [
   {
-    src: "/images/culturals/dance-1.webp",
+    src: "/images/culturals/dance-1.jpg",
     label: "Synchronized Dance Crew",
     caption: "High-energy student troupe commanding the stage",
     group: "Dance",
-    position: "object-[50%_22%]",
+    objectPosition: "50% 22%",
   },
   {
-    src: "/images/culturals/dance-2.webp",
+    src: "/images/culturals/dance-2.jpg",
     label: "Group Stage Act",
     caption: "Vibrant beats & unforgettable cultural moments",
     group: "Dance",
-    position: "object-[50%_20%]",
+    objectPosition: "50% 20%",
   },
   {
-    src: "/images/culturals/dance-3.webp",
+    src: "/images/culturals/dance-3.jpg",
     label: "Lead & Troupe Choreography",
     caption: "Precision choreography framed by glowing stage visuals",
     group: "Dance",
-    position: "object-[50%_16%]",
+    objectPosition: "50% 16%",
   },
 ];
 
 const CELEBRITY_PHOTOS: GalleryItem[] = [
   {
-    src: "/images/culturals/celebrity-1.webp",
+    src: "/images/culturals/guest-spotlight-1.jpg",
     label: "Special Celebrity Guest",
     caption: "Heartfelt daytime stage interaction during our past festival",
     group: "Celebrity Spotlight",
-    position: "object-[50%_16%]",
+    objectPosition: "50% 18%",
   },
   {
-    src: "/images/culturals/celebrity-2.webp",
+    src: "/images/culturals/guest-spotlight-2.jpg",
     label: "Star Appearance on Stage",
     caption: "Unforgettable waves & applause from the NEC crowd",
     group: "Celebrity Spotlight",
-    position: "object-[50%_15%]",
+    objectPosition: "50% 16%",
   },
   {
-    src: "/images/culturals/celebrity-3.webp",
+    src: "/images/culturals/guest-spotlight-3.jpg",
     label: "Media & Press Interaction",
     caption: "Speaking with press & media teams during the campus visit",
     group: "Celebrity Spotlight",
-    position: "object-[50%_22%]",
+    objectPosition: "50% 22%",
   },
   {
-    src: "/images/culturals/celebrity-4.webp",
+    src: "/images/culturals/guest-spotlight-4.jpg",
     label: "Dignitaries & Special Guest",
     caption: "Seated on stage alongside NEC leadership & festival guests",
     group: "Celebrity Spotlight",
-    position: "object-[50%_20%]",
+    objectPosition: "50% 20%",
   },
 ];
 
@@ -105,6 +104,79 @@ const ALL_PHOTOS: GalleryItem[] = [
   ...DANCE_PHOTOS,
   ...CELEBRITY_PHOTOS,
 ];
+
+function GalleryPhotoCard({
+  photo,
+  badgeLabel,
+  badgeClass,
+  hoverBorderClass,
+  aspectClass,
+  isCelebrity,
+  onClick,
+}: {
+  photo: GalleryItem;
+  badgeLabel: string;
+  badgeClass: string;
+  hoverBorderClass: string;
+  aspectClass: string;
+  isCelebrity?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group block w-full overflow-hidden rounded-[22px] border bg-[#14071c] p-0 text-left shadow-[0_20px_50px_-22px_rgba(0,0,0,0.9)] transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${hoverBorderClass}`}
+    >
+      <div
+        className={`relative w-full overflow-hidden bg-[#14071c] ${aspectClass}`}
+      >
+        {/* Plain native <img> with explicit z-0 for rock-solid rendering across all browsers */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={photo.src}
+          alt={photo.label}
+          loading="eager"
+          decoding="async"
+          style={{ objectPosition: photo.objectPosition }}
+          className="absolute inset-0 z-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+
+        {/* Subtle bottom scrim only (valid Tailwind v3 opacity steps) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-t from-[#17091F]/90 via-[#17091F]/40 to-transparent"
+          aria-hidden="true"
+        />
+
+        {/* Top badge & expand hint */}
+        <span
+          className={`pointer-events-none absolute left-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur-md ${badgeClass}`}
+        >
+          {isCelebrity && <Star className="h-3 w-3 fill-brand-gold" />}
+          {badgeLabel}
+        </span>
+
+        <span className="pointer-events-none absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[#17091F]/65 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
+          <Expand className="h-3.5 w-3.5" />
+        </span>
+
+        {/* Bottom text */}
+        <div className="pointer-events-none absolute inset-x-5 bottom-4 z-20">
+          <h4
+            className={`font-heading font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] ${
+              isCelebrity ? "text-xl" : "text-base"
+            }`}
+          >
+            {photo.label}
+          </h4>
+          <p className="mt-0.5 text-xs text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+            {photo.caption}
+          </p>
+        </div>
+      </div>
+    </button>
+  );
+}
 
 export function CulturalShowcaseGallery() {
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
@@ -180,45 +252,15 @@ export function CulturalShowcaseGallery() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {SINGING_PHOTOS.map((photo, idx) => (
-            <motion.button
+            <GalleryPhotoCard
               key={photo.src}
-              type="button"
+              photo={photo}
+              badgeLabel="Singing"
+              badgeClass="border-brand-gold/40 bg-[#17091F]/75 text-brand-gold"
+              hoverBorderClass="border-white/10 hover:border-brand-gold/55"
+              aspectClass="aspect-[4/3]"
               onClick={() => setActiveIndex(idx)}
-              initial={{ opacity: 0.92, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -4 }}
-              className="group block w-full overflow-hidden rounded-[20px] border border-white/10 bg-[#1e0b2a] p-0 text-left transition-colors hover:border-brand-gold/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#14071c]">
-                <Image
-                  src={photo.src}
-                  alt={photo.label}
-                  fill
-                  loading="eager"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className={`${photo.position ?? "object-top"} object-cover transition-transform duration-700 ease-out group-hover:scale-105`}
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17091F]/92 via-[#17091F]/20 to-transparent"
-                  aria-hidden="true"
-                />
-                <span className="pointer-events-none absolute left-3.5 top-3.5 rounded-full border border-brand-gold/40 bg-[#17091F]/70 px-2.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.16em] text-brand-gold backdrop-blur-md">
-                  Singing
-                </span>
-                <span className="pointer-events-none absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#17091F]/65 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
-                </span>
-                <div className="pointer-events-none absolute inset-x-4 bottom-3.5">
-                  <h4 className="font-heading text-base font-bold text-white">
-                    {photo.label}
-                  </h4>
-                  <p className="mt-0.5 text-xs text-ink-secondary/95">
-                    {photo.caption}
-                  </p>
-                </div>
-              </div>
-            </motion.button>
+            />
           ))}
         </div>
       </section>
@@ -247,50 +289,20 @@ export function CulturalShowcaseGallery() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {DANCE_PHOTOS.map((photo, idx) => (
-            <motion.button
+            <GalleryPhotoCard
               key={photo.src}
-              type="button"
+              photo={photo}
+              badgeLabel="Dance"
+              badgeClass="border-brand-orange/45 bg-[#17091F]/75 text-[#ff9370]"
+              hoverBorderClass="border-white/10 hover:border-brand-orange/55"
+              aspectClass="aspect-[4/3]"
               onClick={() => setActiveIndex(offsetDance + idx)}
-              initial={{ opacity: 0.92, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -4 }}
-              className="group block w-full overflow-hidden rounded-[20px] border border-white/10 bg-[#1e0b2a] p-0 text-left transition-colors hover:border-brand-orange/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#14071c]">
-                <Image
-                  src={photo.src}
-                  alt={photo.label}
-                  fill
-                  loading="eager"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className={`${photo.position ?? "object-top"} object-cover transition-transform duration-700 ease-out group-hover:scale-105`}
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17091F]/92 via-[#17091F]/20 to-transparent"
-                  aria-hidden="true"
-                />
-                <span className="pointer-events-none absolute left-3.5 top-3.5 rounded-full border border-brand-orange/45 bg-[#17091F]/70 px-2.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff9370] backdrop-blur-md">
-                  Dance
-                </span>
-                <span className="pointer-events-none absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#17091F]/65 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
-                </span>
-                <div className="pointer-events-none absolute inset-x-4 bottom-3.5">
-                  <h4 className="font-heading text-base font-bold text-white">
-                    {photo.label}
-                  </h4>
-                  <p className="mt-0.5 text-xs text-ink-secondary/95">
-                    {photo.caption}
-                  </p>
-                </div>
-              </div>
-            </motion.button>
+            />
           ))}
         </div>
       </section>
 
-      {/* 03 — CELEBRITY SPOTLIGHT (Highlighted) */}
+      {/* 03 — CELEBRITY SPOTLIGHT (Highlighted 2x2 Grid) */}
       <section
         aria-labelledby="cultural-celebrity-heading"
         className="relative overflow-hidden rounded-[26px] border border-brand-gold/40 bg-gradient-to-br from-[#2a0c3d] via-[#1c0926] to-[#17091F] p-6 shadow-[0_28px_70px_-30px_rgba(255,201,40,0.3)] sm:p-8"
@@ -326,47 +338,16 @@ export function CulturalShowcaseGallery() {
 
         <div className="grid gap-6 md:grid-cols-2">
           {CELEBRITY_PHOTOS.map((photo, idx) => (
-            <motion.button
+            <GalleryPhotoCard
               key={photo.src}
-              type="button"
+              photo={photo}
+              badgeLabel="Celebrity"
+              badgeClass="border-brand-gold/60 bg-[#17091F]/80 text-brand-gold"
+              hoverBorderClass="border-brand-gold/40 hover:border-brand-gold"
+              aspectClass="aspect-[3/2]"
+              isCelebrity
               onClick={() => setActiveIndex(offsetCelebrity + idx)}
-              initial={{ opacity: 0.94, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -5 }}
-              className="group block w-full overflow-hidden rounded-[22px] border border-brand-gold/35 bg-[#14071c] p-0 text-left shadow-[0_20px_50px_-22px_rgba(0,0,0,0.9)] transition-all hover:border-brand-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#14071c]">
-                <Image
-                  src={photo.src}
-                  alt={photo.label}
-                  fill
-                  loading="eager"
-                  unoptimized
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className={`${photo.position ?? "object-top"} object-cover transition-transform duration-700 ease-out group-hover:scale-105`}
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17091F]/92 via-[#17091F]/18 to-transparent"
-                  aria-hidden="true"
-                />
-                <span className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-brand-gold/60 bg-[#17091F]/75 px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.18em] text-brand-gold backdrop-blur-md">
-                  <Star className="h-3 w-3 fill-brand-gold" />
-                  Celebrity
-                </span>
-                <span className="pointer-events-none absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[#17091F]/65 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
-                </span>
-                <div className="pointer-events-none absolute inset-x-5 bottom-4">
-                  <h4 className="font-heading text-xl font-bold text-white">
-                    {photo.label}
-                  </h4>
-                  <p className="mt-1 text-xs text-ink-secondary/95">
-                    {photo.caption}
-                  </p>
-                </div>
-              </div>
-            </motion.button>
+            />
           ))}
         </div>
       </section>
@@ -380,7 +361,7 @@ export function CulturalShowcaseGallery() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={() => setActiveIndex(null)}
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0d0414]/92 p-4 backdrop-blur-md sm:p-8"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0d0414]/90 p-4 backdrop-blur-md sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-label={ALL_PHOTOS[activeIndex].label}
@@ -417,13 +398,12 @@ export function CulturalShowcaseGallery() {
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-5xl overflow-hidden rounded-[22px] border border-white/15 bg-[#17091F] shadow-2xl"
             >
-              <div className="relative aspect-[16/10] w-full bg-black">
-                <Image
+              <div className="relative flex aspect-[3/2] w-full items-center justify-center bg-black">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                   src={ALL_PHOTOS[activeIndex].src}
                   alt={ALL_PHOTOS[activeIndex].label}
-                  fill
-                  sizes="100vw"
-                  className="object-contain"
+                  className="max-h-full max-w-full object-contain"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-6 py-4">
