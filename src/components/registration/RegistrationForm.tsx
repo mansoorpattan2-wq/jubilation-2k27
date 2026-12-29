@@ -19,6 +19,7 @@ import {
   type RegistrationInput,
   registrationSchema,
 } from "@/lib/validations/registration";
+import { formatDepartmentCode } from "@/lib/utils/format-dept";
 import type { FestivalEvent } from "@/types/festival";
 
 const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "PG / MCA / MBA", "Pharm.D"];
@@ -160,7 +161,7 @@ export function RegistrationForm({
           >
             {events.map((ev) => (
               <option key={ev.slug} value={ev.slug}>
-                {ev.title} — {ev.departmentCode.replaceAll("_", "/")} ({ev.categoryName})
+                {ev.title} — {formatDepartmentCode(ev.departmentCode, "/")} ({ev.categoryName})
               </option>
             ))}
           </select>

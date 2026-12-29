@@ -11,7 +11,7 @@ const dimensions = [
     title: "TECHNOLOGY",
     subtitle: "15 Department Competitions",
     description:
-      "Civil, EEE, Mechanical, ECE, and CSE/IT/MCA unite for coding, circuit design, project expos, and technical quizzing.",
+      "Civil, EEE, Mechanical, ECE, and CSE/IT/ET/MCA unite for coding, circuit design, project expos, and technical quizzing.",
     accent: "text-brand-gold",
     border: "border-brand-purple/40",
     Icon: Cpu,
@@ -21,7 +21,7 @@ const dimensions = [
     title: "CULTURE",
     subtitle: "8–9 January 2027",
     description:
-      "Two vibrant evenings celebrating campus creativity, music, stagecraft, and inter-collegiate expression.",
+      "Two vibrant daytime showcases celebrating campus creativity, music, stagecraft, and student expression.",
     accent: "text-brand-orange",
     border: "border-brand-orange/40",
     Icon: Music,
@@ -48,10 +48,10 @@ export function IntroSection() {
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange" />
             <div className="text-sm">
               <span className="font-display font-bold uppercase tracking-[0.12em] text-brand-gold">
-                Poster Notice &mdash; Cricket Registration:
+                Sports Notice &mdash; Registrations Closed:
               </span>{" "}
               <span className="text-white/95">
-                Last date is <strong>{SITE_CONFIG.dates.cricketDeadlineDisplay}</strong>.
+                Inter-collegiate Sports registrations closed on <strong>28 December 2026</strong>.
               </span>
               <span className="ml-2 text-ink-secondary">
                 Sports Contact: Mr. L. Krishna Reddy (P.D) &middot; +91 9949423671

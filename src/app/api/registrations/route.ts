@@ -85,6 +85,12 @@ export async function POST(req: NextRequest) {
       { status: 403 }
     );
   }
+  if (categoryObj?.slug === "sports") {
+    return NextResponse.json(
+      { error: "Sports registrations are closed as of 29 December 2026." },
+      { status: 403 }
+    );
+  }
 
   if (eventRow.registration_status !== "open") {
     return NextResponse.json(

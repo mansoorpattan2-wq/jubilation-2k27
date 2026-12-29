@@ -45,8 +45,9 @@ export default async function SchedulePage() {
         <div className="mt-8 flex items-start gap-3 rounded-2xl border border-brand-gold/30 bg-brand-gold/[0.07] p-5 text-sm text-white/90">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-gold" />
           <p>
-            Exact venues, hall numbers, and hourly reporting times will be updated soon. Technical events feature{" "}
-            <strong>surprise prizes revealed at the venue</strong>. Cultural performances (Singing, Dancing &amp; Stage Acts) are{" "}
+            Event timings are <strong>9:30 AM &ndash; 4:00 PM</strong>. Venue:{" "}
+            <strong>Registration desks of respective branches</strong>. Technical events feature{" "}
+            <strong>surprise prizes revealed at the venue</strong>. Sports registrations are now <strong>closed</strong> (deadline passed 28 Dec 2026). Cultural performances (Singing, Dancing &amp; Stage Acts) are{" "}
             <strong>conducted by our college during the daytime</strong>. Jan 9 concludes with a special surprise and final wrap-up.
           </p>
         </div>
@@ -88,11 +89,11 @@ export default async function SchedulePage() {
                   <div className="mt-6 space-y-2 border-t border-white/10 pt-4 text-xs text-ink-muted">
                     <div className="flex items-center gap-2">
                       <Clock className="h-3.5 w-3.5 text-brand-gold" />
-                      <span>{item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "Timings will be updated soon"}</span>
+                      <span>{item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "9:30 AM – 4:00 PM"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-3.5 w-3.5 text-brand-orange" />
-                      <span>{item.venue ?? "Venue will be updated soon"}</span>
+                      <span>{item.venue ?? "Registration desks of respective branches"}</span>
                     </div>
                     {item.scheduleDate === "2027-01-09" ? (
                       <div className="flex items-center gap-2 text-brand-gold">
@@ -123,8 +124,8 @@ export default async function SchedulePage() {
             <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
               Inter-Collegiate Sports Track (6–7 January 2027)
             </h2>
-            <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#ff9370]">
-              Cricket Reg. Deadline: {SITE_CONFIG.dates.cricketDeadlineDisplay}
+            <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-red-300">
+              Sports Registrations Closed (28 Dec 2026)
             </span>
           </div>
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -153,11 +154,11 @@ export default async function SchedulePage() {
                   <div className="flex items-center gap-4">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-brand-gold" />
-                      {item.startTime ?? "Match times updated soon"}
+                      {item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "9:30 AM – 4:00 PM"}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="h-3.5 w-3.5 text-brand-orange" />
-                      {item.venue ?? "Grounds updated soon"}
+                      {item.venue ?? "Registration desks of respective branches"}
                     </span>
                   </div>
                   <Link

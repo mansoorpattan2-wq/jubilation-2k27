@@ -8,6 +8,7 @@ import {
   SPONSORS,
 } from "@/data/festival-data";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { formatDepartmentName } from "@/lib/utils/format-dept";
 import type { FestivalEvent, ScheduleItem } from "@/types/festival";
 
 function normalizeDateLabel(dateStr: string): string {
@@ -79,7 +80,10 @@ async function loadFestivalEventsUncached(): Promise<{
         categorySlug: cat?.slug ?? seed?.categorySlug ?? "technical",
         categoryName: cat?.name ?? seed?.categoryName ?? "Technical",
         departmentCode: dep?.code ?? seed?.departmentCode ?? "CSE_IT_MCA",
-        departmentName: dep?.name ?? seed?.departmentName ?? "Department",
+        departmentName: formatDepartmentName(
+          dep?.name ?? seed?.departmentName ?? "Department",
+          dep?.code ?? seed?.departmentCode
+        ),
         division: (row.division as FestivalEvent["division"]) ?? seed?.division ?? "open",
         shortDescription: seed?.shortDescription ?? String(row.short_description ?? ""),
         fullDescription: row.full_description ? String(row.full_description) : seed?.fullDescription ?? null,
@@ -97,12 +101,18 @@ async function loadFestivalEventsUncached(): Promise<{
         eventDateLabel: row.event_date
           ? normalizeDateLabel(String(row.event_date))
           : seed?.eventDateLabel ?? "7 January 2027",
-        reportingTime: row.reporting_time ? String(row.reporting_time) : seed?.reportingTime ?? null,
-        venue: row.venue ? String(row.venue) : seed?.venue ?? null,
+        reportingTime: row.reporting_time ? String(row.reporting_time) : "9:30 AM – 4:00 PM",
+        venue: row.venue ? String(row.venue) : "Registration desks of respective branches",
         registrationDeadline: row.registration_deadline ? String(row.registration_deadline) : seed?.registrationDeadline ?? null,
-        registrationDeadlineNote: String(seed?.registrationDeadlineNote ?? row.registration_deadline_note ?? "Will be updated soon"),
+        registrationDeadlineNote:
+          (cat?.slug ?? seed?.categorySlug) === "sports"
+            ? "Registrations closed (28 Dec 2026 deadline passed)"
+            : String(seed?.registrationDeadlineNote ?? row.registration_deadline_note ?? "9:30 AM – 4:00 PM · Registration desks of respective branches"),
         maxCapacity: row.max_capacity !== null ? Number(row.max_capacity) : null,
-        registrationStatus: (row.registration_status as FestivalEvent["registrationStatus"]) ?? "open",
+        registrationStatus:
+          (cat?.slug ?? seed?.categorySlug) === "sports"
+            ? "closed"
+            : ((row.registration_status as FestivalEvent["registrationStatus"]) ?? "open"),
         isFeatured: Boolean(row.is_featured),
         isPublished: Boolean(row.is_published),
         posterSourceNote: row.poster_source_note ? String(row.poster_source_note) : seed?.posterSourceNote ?? null,
@@ -162,11 +172,11 @@ async function loadFestivalSchedulesUncached(): Promise<ScheduleItem[]> {
           track,
           title: "Cultural Showcase — Singing, Dancing & Stage Arts",
           categoryLabel: "Conducted by College · Daytime",
-          startTime: row.start_time ? String(row.start_time) : null,
-          endTime: row.end_time ? String(row.end_time) : null,
-          venue: row.venue ? String(row.venue) : null,
+          startTime: row.start_time ? String(row.start_time) : "9:30 AM",
+          endTime: row.end_time ? String(row.end_time) : "4:00 PM",
+          venue: row.venue ? String(row.venue) : "Registration desks of respective branches",
           notes:
-            "Singing, dancing, music, and stage performances conducted by our college during the daytime. Timings updated soon.",
+            "Singing, dancing, music, and stage performances conducted by our college during the daytime.",
           isConfirmed: Boolean(row.is_confirmed),
         };
       }
@@ -180,11 +190,11 @@ async function loadFestivalSchedulesUncached(): Promise<ScheduleItem[]> {
           track,
           title: "Grand Surprise & Final Wrap-Up",
           categoryLabel: "Closing & Wrap-Up",
-          startTime: row.start_time ? String(row.start_time) : null,
-          endTime: row.end_time ? String(row.end_time) : null,
-          venue: row.venue ? String(row.venue) : null,
+          startTime: row.start_time ? String(row.start_time) : "9:30 AM",
+          endTime: row.end_time ? String(row.end_time) : "4:00 PM",
+          venue: row.venue ? String(row.venue) : "Registration desks of respective branches",
           notes:
-            "A special surprise moment followed by the grand final wrap-up of JUBILATION 2K27. Timings updated soon.",
+            "A special surprise moment followed by the grand final wrap-up of JUBILATION 2K27.",
           isConfirmed: Boolean(row.is_confirmed),
         };
       }
@@ -202,10 +212,13 @@ async function loadFestivalSchedulesUncached(): Promise<ScheduleItem[]> {
         track,
         title: String(row.title),
         categoryLabel: String(row.category_label ?? "General"),
-        startTime: row.start_time ? String(row.start_time) : null,
-        endTime: row.end_time ? String(row.end_time) : null,
-        venue: row.venue ? String(row.venue) : null,
-        notes: String(row.notes ?? ""),
+        startTime: row.start_time ? String(row.start_time) : "9:30 AM",
+        endTime: row.end_time ? String(row.end_time) : "4:00 PM",
+        venue: row.venue ? String(row.venue) : "Registration desks of respective branches",
+        notes:
+          track === "sports"
+            ? `${String(row.notes ?? "").replace(/Ground timings updated soon\.|Exact slots updated soon\./gi, "").trim()} Registrations closed.`.trim()
+            : String(row.notes ?? "").replaceAll("CSE/IT/MCA", "CSE/IT/ET/MCA").replace(/Venues & timings updated soon\./gi, "").trim(),
         isConfirmed: Boolean(row.is_confirmed),
       };
     });

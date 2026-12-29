@@ -72,7 +72,8 @@ export function ScheduleTimeline({ items }: { items: ScheduleItem[] }) {
             </h2>
             <p className="mt-3 max-w-xl text-sm text-ink-secondary">
               All <strong className="text-brand-gold">Technical Events</strong> are scheduled on{" "}
-              <strong className="text-white">7 January 2027</strong>. Venues and exact session timings will be updated soon.
+              <strong className="text-white">7 January 2027</strong> (<strong>9:30 AM &ndash; 4:00 PM</strong>) at the{" "}
+              <strong className="text-white">registration desks of respective branches</strong>.
             </p>
           </div>
 
@@ -152,11 +153,11 @@ export function ScheduleTimeline({ items }: { items: ScheduleItem[] }) {
                   <div className="mt-5 space-y-1.5 border-t border-white/10 pt-3 text-[11px] text-ink-muted">
                     <div className="flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-brand-gold/80" />
-                      <span>{item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "Timings updated soon"}</span>
+                      <span>{item.startTime ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}` : "9:30 AM – 4:00 PM"}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <MapPin className="h-3.5 w-3.5 text-brand-orange/80" />
-                      <span>{item.venue ?? "Venue updated soon"}</span>
+                      <span>{item.venue ?? "Registration desks of respective branches"}</span>
                     </div>
                   </div>
                 </div>

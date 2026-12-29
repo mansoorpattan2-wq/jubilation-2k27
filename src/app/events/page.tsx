@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "Explore Events",
   description:
-    "Browse all 27 verified competitions across CIVIL, EEE, MECH, ECE, CSE/IT/MCA, MBA, NIPS, and Inter-Collegiate Sports at JUBILATION 2K27.",
+    "Browse all 27 verified competitions across CIVIL, EEE, MECH, ECE, CSE/IT/ET/MCA, MBA, NIPS, and Inter-Collegiate Sports at JUBILATION 2K27.",
 };
 
 export const revalidate = 120;

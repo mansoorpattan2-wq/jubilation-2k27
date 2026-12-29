@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getEventBySlug, getFestivalEvents } from "@/features/events/repository";
+import { formatDepartmentCode } from "@/lib/utils/format-dept";
 
 export async function generateStaticParams() {
   const { events } = await getFestivalEvents();
@@ -35,7 +36,7 @@ export async function generateMetadata({
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Event Not Found" };
   return {
-    title: `${event.title} — ${event.departmentCode.replaceAll("_", "/")}`,
+    title: `${event.title} — ${formatDepartmentCode(event.departmentCode, "/")}`,
     description: event.shortDescription,
   };
 }
@@ -67,12 +68,12 @@ export default async function EventDetailPage({
     },
     {
       label: "Timings",
-      value: event.reportingTime ?? "Will be updated soon",
+      value: event.reportingTime ?? "9:30 AM – 4:00 PM",
       Icon: Clock,
     },
     {
       label: "Venue",
-      value: event.venue ?? "Will be updated soon",
+      value: event.venue ?? "Registration desks of respective branches",
       Icon: MapPin,
     },
     {
@@ -124,7 +125,7 @@ export default async function EventDetailPage({
           />
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-9">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="gold">{event.departmentCode.replaceAll("_", " / ")}</Badge>
+              <Badge tone="gold">{formatDepartmentCode(event.departmentCode)}</Badge>
               {event.deptFestName && <Badge tone="orange">{event.deptFestName}</Badge>}
               {event.feeStatus === "free" && <Badge tone="open">No Registration Fee</Badge>}
             </div>
@@ -281,12 +282,18 @@ export default async function EventDetailPage({
               </div>
 
               <div className="mt-6 space-y-3">
-                <Button asChild size="lg" variant="primary" className="w-full">
-                  <Link href={`/register?event=${event.slug}`}>
-                    Register Now {event.feeStatus === "free" ? "— Free" : ""}
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                </Button>
+                {event.registrationStatus === "closed" ? (
+                  <div className="rounded-xl border border-red-400/35 bg-red-500/10 px-4 py-3 text-center font-display text-xs font-bold uppercase tracking-[0.16em] text-red-200">
+                    Registrations Closed
+                  </div>
+                ) : (
+                  <Button asChild size="lg" variant="primary" className="w-full">
+                    <Link href={`/register?event=${event.slug}`}>
+                      Register Now {event.feeStatus === "free" ? "— Free" : ""}
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                )}
                 <Button asChild size="md" variant="secondary" className="w-full">
                   <Link href="/contact">Contact Coordinators</Link>
                 </Button>

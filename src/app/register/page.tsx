@@ -15,8 +15,13 @@ export const revalidate = 120;
 
 export default async function RegisterPage() {
   const { events: allEvents } = await getFestivalEvents();
-  // Cultural performances are a college-only showcase with no registrations (insiders or outsiders).
-  const events = allEvents.filter((event) => event.categorySlug !== "cultural");
+  // Cultural events are college-conducted showcases and Sports registrations closed on 28 Dec 2026.
+  const events = allEvents.filter(
+    (event) =>
+      event.categorySlug !== "cultural" &&
+      event.categorySlug !== "sports" &&
+      event.registrationStatus === "open"
+  );
   const backendConfigured = isSupabaseAdminConfigured();
 
   return (

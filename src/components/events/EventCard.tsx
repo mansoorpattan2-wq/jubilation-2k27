@@ -4,6 +4,7 @@ import { ArrowUpRight, Calendar, Sparkles, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { FestivalEvent } from "@/types/festival";
 import { cn } from "@/lib/utils/cn";
+import { formatDepartmentCode } from "@/lib/utils/format-dept";
 
 const statusMap = {
   open: { label: "Open", tone: "open" as const },
@@ -55,7 +56,7 @@ export function EventCard({ event }: { event: FestivalEvent }) {
         />
         <div className="absolute inset-x-4 top-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone="gold">{event.departmentCode.replaceAll("_", " / ")}</Badge>
+            <Badge tone="gold">{formatDepartmentCode(event.departmentCode)}</Badge>
             {event.feeStatus === "free" && (
               <Badge tone="open">Free Entry</Badge>
             )}

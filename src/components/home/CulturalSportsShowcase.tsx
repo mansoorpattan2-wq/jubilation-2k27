@@ -34,10 +34,15 @@ export function CulturalSportsShowcase() {
 
           <div className="grid gap-px bg-white/10 lg:grid-cols-3">
             <div className="bg-[#1b0a26] p-7 sm:p-9">
-              <div className="flex items-center gap-2.5 text-brand-gold">
-                <Trophy className="h-5 w-5" />
-                <span className="font-display text-xs font-semibold uppercase tracking-[0.18em]">
-                  Boys&rsquo; Sports &middot; 6–7 Jan
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-brand-gold">
+                  <Trophy className="h-5 w-5" />
+                  <span className="font-display text-xs font-semibold uppercase tracking-[0.18em]">
+                    Boys&rsquo; Sports &middot; 6–7 Jan
+                  </span>
+                </div>
+                <span className="rounded-full border border-red-400/35 bg-red-500/10 px-2 py-0.5 font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-red-200">
+                  Reg. Closed
                 </span>
               </div>
               <ul className="mt-5 space-y-2.5 font-heading text-xl font-semibold text-white">
@@ -45,8 +50,8 @@ export function CulturalSportsShowcase() {
                 <li>Volleyball</li>
                 <li className="flex flex-wrap items-baseline justify-between gap-2">
                   <span>Cricket</span>
-                  <span className="font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff9370]">
-                    Due 28 Dec 2026
+                  <span className="rounded-full border border-red-400/35 bg-red-500/10 px-2.5 py-0.5 font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-red-200">
+                    Reg. Closed
                   </span>
                 </li>
               </ul>
@@ -60,10 +65,15 @@ export function CulturalSportsShowcase() {
             </div>
 
             <div className="bg-[#1b0a26] p-7 sm:p-9">
-              <div className="flex items-center gap-2.5 text-[#ff9370]">
-                <Users className="h-5 w-5" />
-                <span className="font-display text-xs font-semibold uppercase tracking-[0.18em]">
-                  Girls&rsquo; Sports &middot; 6–7 Jan
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-[#ff9370]">
+                  <Users className="h-5 w-5" />
+                  <span className="font-display text-xs font-semibold uppercase tracking-[0.18em]">
+                    Girls&rsquo; Sports &middot; 6–7 Jan
+                  </span>
+                </div>
+                <span className="rounded-full border border-red-400/35 bg-red-500/10 px-2 py-0.5 font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-red-200">
+                  Reg. Closed
                 </span>
               </div>
               <ul className="mt-5 space-y-2.5 font-heading text-xl font-semibold text-white">
