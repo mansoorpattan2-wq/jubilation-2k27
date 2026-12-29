@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s | JUBILATION 2K27",
   },
   description:
-    "Official digital platform for JUBILATION 2K27 — A National Level Technical, Cultural & Inter-Collegiate Sports Fest at Narasaraopeta Engineering College (Autonomous), 7–9 January 2027. Sports: 6–7 January 2027.",
+    "Official digital platform for JUBILATION 2K27 — A National Level Technical, Cultural, Managix & Inter-Collegiate Sports Fest at Narasaraopeta Engineering College (Autonomous), 7–9 January 2027. Sports: 6–7 January 2027.",
   keywords: [
     "JUBILATION 2K27",
     "Narasaraopeta Engineering College",

@@ -2,7 +2,7 @@ export const SITE_CONFIG = {
   name: "JUBILATION 2K27",
   shortName: "JUBILATION",
   year: "2K27",
-  subtitle: "A National Level Technical, Cultural & Inter-Collegiate Sports Fest",
+  subtitle: "A National Level Technical, Cultural, Managix & Inter-Collegiate Sports Fest",
   tagline: "BEYOND THE ORDINARY. INTO THE EXTRAORDINARY.",
   heroStatement: "THE FUTURE IS BUILT BY THOSE WHO COMPETE.",
   heroSubcopy: "Three days. Countless ideas. One unforgettable celebration.",

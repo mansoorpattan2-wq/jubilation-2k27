@@ -34,7 +34,7 @@ export default function AboutPage() {
             {SITE_CONFIG.tagline}
           </h1>
           <p className="mt-5 text-base leading-relaxed text-ink-secondary sm:text-lg">
-            JUBILATION 2K27 is a National Level Technical, Cultural &amp; Inter-Collegiate Sports Fest organized by {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status}) in association with {SITE_CONFIG.associatedInstitution.name}.
+            JUBILATION 2K27 is a National Level Technical, Cultural, Managix &amp; Inter-Collegiate Sports Fest organized by {SITE_CONFIG.institution.name} ({SITE_CONFIG.institution.status}) in association with {SITE_CONFIG.associatedInstitution.name}.
           </p>
         </div>
 
