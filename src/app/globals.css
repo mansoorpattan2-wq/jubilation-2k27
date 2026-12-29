@@ -409,6 +409,28 @@
   box-shadow: 0 0 16px rgba(255, 255, 255, 0.95);
 }
 
+@keyframes splash-spark-float {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, -64px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.splash-spark {
+  background: radial-gradient(circle, #fff3b8 0%, #ffc928 45%, #ff5b25 100%);
+  box-shadow: 0 0 12px rgba(255, 201, 40, 0.85);
+  animation-name: splash-spark-float;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
