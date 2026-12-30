@@ -30,7 +30,12 @@ export const SITE_CONFIG = {
     email: "jubilation2k27@nrtec.in",
     phones: ["+91 9052808385", "+91 9160606045", "+91 8919448598"],
     website: "https://www.nrtec.in",
-    socialHandle: "/nrtenggcollege",
+    socialHandle: "@nrtec / /nrtenggcollege",
+    socials: {
+      instagram: "https://www.instagram.com/nrtec?bqrl=MTRlZnptODY4aTdzbA==",
+      facebook: "https://www.facebook.com/nrtenggcollege",
+      twitter: "https://x.com/nrtenggcollege",
+    },
     accreditations: [
       { label: "NBA", detail: "Tier-1 Accredited" },
       { label: "NAAC A+", detail: "Cycle-2" },
@@ -52,6 +57,7 @@ export const SITE_CONFIG = {
   navItems: [
     { label: "Home", href: "/" },
     { label: "Explore Events", href: "/events" },
+    { label: "Updates", href: "/updates" },
     { label: "Schedule", href: "/schedule" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
